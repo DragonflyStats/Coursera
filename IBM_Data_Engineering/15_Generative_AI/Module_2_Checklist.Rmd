@@ -1,0 +1,56 @@
+Demo: Generative AI for Data Pipelines and ETL Workflows
+
+Video•. Duration: 5 minutes5 min
+Hands-on Lab: Generative AI for Data Pipelines and ETL Workflows 
+
+Ungraded App Item•. Duration: 30 minutes30 min
+Demo: Generative AI for Data Repository Maintenance and Administration
+
+Video•. Duration: 4 minutes4 min
+Hands-on Lab: Generative AI for Data Repository Maintenance and Administration 
+
+Ungraded App Item•. Duration: 30 minutes30 min
+Demo: Generative AI for Querying Databases
+
+Video•. Duration: 5 minutes5 min
+Hands-on Lab: Generative AI for Querying Databases
+
+Ungraded App Item•. Duration: 30 minutes30 min
+Demo: Generative AI for Data Mining and Analysis
+
+Video•. Duration: 4 minutes4 min
+Hands-on Lab: Generative AI for Data Analysis and Mining 
+
+Ungraded App Item•. Duration: 30 minutes30 min
+Generative AI for Data Lakehouse
+
+Video•. Duration: 6 minutes6 min
+Successful Implementations of Generative AI for ETL and Data Repositories  
+
+Video•. Duration: 6 minutes6 min
+Hands-on Lab: Testing Environment
+
+Ungraded App Item•. Duration: 15 minutes15 min
+Practice Quiz: Generative AI for ETL and Data Repositories 
+
+Practice Assignment•. Duration: 6 minutes6 min
+•Grade: --
+Considerations While Using Generative AI in Industries
+
+Video•. Duration: 5 minutes5 min
+Challenges While Using Generative AI
+
+Video•. Duration: 6 minutes6 min
+Reading: Responsible Generative AI for Data Professionals
+
+Ungraded Plugin•. Duration: 10 minutes10 min
+Case Study: Considerations While Using Generative AI in Healthcare
+
+Ungraded Plugin•. Duration: 6 minutes6 min
+Hands-on Lab: Considerations for Data Professionals using Gen AI
+
+Ungraded App Item•. Duration: 1 hour1h
+Practice Quiz: Generative AI Considerations for Data Professionals
+
+Practice Assignment•. Duration: 10 minutes10 min
+•Grade: --

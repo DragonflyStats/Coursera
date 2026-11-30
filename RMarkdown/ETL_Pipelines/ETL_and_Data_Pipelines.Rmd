@@ -1,0 +1,37 @@
+---
+title: "ETL and Data Pipelines"
+output: 
+  flexdashboard::flex_dashboard:
+    theme: united
+    css: style.css
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(leaflet)
+
+```
+
+ETL and Data Pipelines
+=====================
+
+
+
+```{r child="ETL_Data_Pipelines_Coursera_Course.Rmd"}
+```
+
+
+Week 1 {dat-navmenu="Modules"}
+=======================
+
+```{r child="Week_01_Data_Processing_Techniques/Week_1_Summary.Rmd"}
+```
+
+
+Airflow
+=======================
+
+### Airflow
+
+![DAG Definition](./Images/dag_definition.jpg)
