@@ -1,0 +1,365 @@
+---
+title: "SpaceX Falcon 9 First-Stage Landing Prediction"
+subtitle: "IBM Applied Data Science Capstone Project"
+author: "Kevin O'Brien"
+date: "`r Sys.Date()`"
+output:
+  ioslides_presentation:
+    widescreen: true
+    smaller: true
+---
+
+<style>
+/* Diagonal anti-plagiarism watermark across every slide */
+slides > slide::after {
+  content: "Kevin O'Brien — Data Science Capstone Project";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-28deg);
+  font-size: 40px;
+  font-weight: 700;
+  color: rgba(120, 120, 120, 0.10);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Persistent bottom-left attribution stamp */
+slides > slide::before {
+  content: "Kevin O'Brien | GitHub: https://github.com/your-username/spacex-capstone";
+  position: absolute;
+  bottom: 16px;
+  left: 40px;
+  font-size: 11px;
+  color: rgba(90, 90, 90, 0.65);
+  pointer-events: none;
+}
+
+/* Compact table styling for slides */
+table {
+  font-size: 13px !important;
+  width: 100%;
+}
+th {
+  background-color: #1f4e78 !important;
+  color: white !important;
+}
+.github-box {
+  background-color: #f0f4f8;
+  border-left: 4px solid #1f4e78;
+  padding: 6px 12px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 8.5,
+  fig.height = 3.8,
+  dpi = 150,
+  fig.align = "center"
+)
+
+library(tidyverse)
+library(lubridate)
+library(sqldf)
+library(knitr)
+
+# Load local datasets from ./data/
+spacex_df <- read_csv("data/dataset_part_2.csv", show_col_types = FALSE) %>%
+  mutate(
+    Date = as.Date(Date),
+    Year = year(Date),
+    Outcome_Label = if_else(Class == 1, "Success (1)", "Failure (0)")
+  )
+
+sql_df  <- read_csv("data/spacex_sql.csv", show_col_types = FALSE)
+geo_df  <- read_csv("data/spacex_launch_geo.csv", show_col_types = FALSE)
+dash_df <- read_csv("data/spacex_launch_dash.csv", show_col_types = FALSE) %>%
+  select(-1)
+
+# Helper to render screenshot if available, or clean reminder box if not yet added
+show_screenshot <- function(path, label, width_pct = "72%") {
+  if (file.exists(path)) {
+    knitr::include_graphics(path)
+  } else {
+    cat(paste0("\n> **[Placeholder — Save screenshot to `", path, "` for ", label, "]**\n\n"))
+  }
+}
+
+```
+
+## Project Repository & Outline (Rubric 1.1 & 1.2)
+
+* **GitHub Repository URL:** `https://github.com/your-username/spacex-capstone`
+* **Deliverable Format:** `Data Science Capstone Project Report.pdf`
+
+**Presentation Roadmap:**
+
+1. **Executive Summary & Introduction** (Business context & problem statement)
+2. **Data Collection & Wrangling Methodology** (SpaceX REST API, Wikipedia scraping, cleaning)
+3. **EDA & Interactive Visual Analytics Methodology** (Charts, SQL queries, Folium, Plotly Dash)
+4. **EDA Results** (Visual trends & SQL aggregations)
+5. **Interactive Visual Analytics Results** (Folium maps & Plotly Dash dashboard)
+6. **Predictive Analysis & Conclusion** (Model comparison, confusion matrix, innovative insights)
+
+## Executive Summary (Rubric 1.3)
+
+* **Business Problem:** SpaceX advertises Falcon 9 launches at **$62M** vs. **$165M+** for competitors largely by recovering and reusing the first-stage booster. Predicting landing success (`Class = 1` vs. `0`) enables accurate launch cost and risk estimation.
+* **Methodology:**
+* Ingested and enriched **90 Falcon 9 launches** (`2010–2020`) from the SpaceX REST API and Wikipedia HTML tables.
+* Conducted exploratory analysis using **SQL (`sqldf`)**, **statistical plots (`ggplot2`)**, **Folium geospatial maps**, and a **Plotly Dash** app.
+* Trained and tuned four classification models (**Logistic Regression, SVM, Decision Tree, KNN**) via 10-fold `GridSearchCV`.
+
+
+* **Key Results:**
+* Overall landing success rate is **66.7%** (`60/90`), climbing steadily from **0% (2010–2012)** to **84.2% (2020)**.
+* **KSC LC-39A** (`77.3%`) and **VAFB SLC 4E** (`76.9%`) lead site recovery rates; payloads between **2,000–5,500 kg** achieve optimal recovery.
+* Tuned classifiers achieved **~83.3% test accuracy** (`84.6%` cross-validation accuracy) on unseen launches.
+
+
+
+## Introduction (Rubric 1.4)
+
+* **Industry Context:** Commercial space launch pricing is dominated by first-stage booster hardware cost. Reusing the Falcon 9 first stage dramatically reduces per-launch expenditure.
+* **Core Objective:** Determine whether historical launch parameters—such as **payload mass, target orbit, launch site, booster block, grid fins, and landing legs**—can reliably predict first-stage booster recovery (`Class = 1`).
+* **Key Research Questions:**
+1. How do launch site selection, payload mass, and target orbit influence landing success?
+2. How has SpaceX's recovery success rate evolved across flight iterations and years?
+3. Which supervised machine learning classifier generalizes best to unseen launch missions?
+
+
+
+## Data Collection – SpaceX API (Rubric 1.5)
+
+* **Pipeline Flow:** `GET /v4/launches/past JSON` $\rightarrow$ `pd.json_normalize()` $\rightarrow$ Relational ID Lookups (`rockets`, `launchpads`, `payloads`, `cores`) $\rightarrow$ Filter to single-core Falcon 9 launches (`<= 2020-11-13`) $\rightarrow$ `dataset_part_1.csv`.
+* **Key Operations:**
+* Verified HTTP `200` status response and flattened nested JSON objects into tabular columns.
+* Excluded multi-core Falcon Heavy missions, multi-payload launches, and **4 Falcon 1** flights, retaining **90 Falcon 9 launches**.
+* Resolved relational IDs into human-readable features (`BoosterVersion`, `LaunchSite`, `Latitude`, `Longitude`, `PayloadMass`, `Orbit`, `Block`, `Serial`).
+
+
+
+## Data Collection – Web Scraping (Rubric 1.6)
+
+* **Pipeline Flow:** `requests.get(Wikipedia URL)` $\rightarrow$ `BeautifulSoup(html.parser)` $\rightarrow$ Extract `wikitable` rows (`<tr>`, `<td>`) $\rightarrow$ Regex string cleaning $\rightarrow$ `spacex_web_scraped.csv`.
+* **Key Operations:**
+* Scraped historical Falcon 9 & Falcon Heavy launch records from the static Wikipedia archive (`List of Falcon 9 and Falcon Heavy launches`).
+* Parsed HTML table headers (`<th>`) and iterated over data rows to extract `Flight No.`, `Launch site`, `Payload`, `Payload mass`, `Orbit`, `Customer`, `Launch outcome`, and `Booster landing`.
+* Stripped footnote brackets (`[1]`), unit labels (`kg`), and Unicode whitespace before exporting to CSV.
+
+
+
+## Data Wrangling Methodology (Rubric 1.7)
+
+* **Missing Value Audit & Imputation:**
+* Identified **5 missing `PayloadMass` values** and replaced them with the column mean (**`6,105.0 kg`** / `6,123.5 kg` raw API).
+* Preserved **26 `NA` values in `LandingPad**` as a valid structural category representing ocean/expendable missions without pad recovery.
+
+
+* **Target Variable Engineering (`Class`):**
+* Mapped `Outcome` strings into binary target **`Class`**: **`1`** (`True ASDS`, `True RTLS`, `True Ocean` — **60 launches**) vs. **`0`** (`False ASDS/RTLS/Ocean`, `None None` — **30 launches**).
+
+
+* **Feature Encoding for ML:**
+* Applied one-hot encoding (`pd.get_dummies`) to categorical features (`Orbit`, `LaunchSite`, `LandingPad`, `Serial`) and exported `dataset_part_2.csv` (`90 × 18`) and `dataset_part_3.csv` (`90 × 83`).
+
+
+
+## EDA with Data Visualization – Methodology (Rubric 1.8)
+
+* **Analytical Visuals Designed (`Matplotlib` / `Seaborn` / `ggplot2`):**
+1. **Flight Number vs. Launch Site (Scatter):** Evaluates how operational maturity and flight sequence affect recovery across launch complexes.
+2. **Payload Mass vs. Launch Site (Scatter):** Identifies payload mass limits and site-specific mission profiles.
+3. **Success Rate by Orbit Type (Bar Chart):** Compares recovery feasibility across low-energy (`LEO`, `ISS`) vs. high-energy (`GTO`) orbits.
+4. **Flight Number vs. Orbit Type (Scatter):** Tracks learning curves within each orbital regime over time.
+5. **Yearly Landing Success Trend (Line Chart):** Quantifies annual improvement in booster recovery from 2010 to 2020.
+
+
+
+## EDA with SQL – Methodology (Rubric 1.9)
+
+* **Relational Query Workflow (`IBM Db2` / `SQLite` / `sqldf`):**
+* Loaded `Spacex.csv` into a relational database table (`SPACEXTBL`) and executed **10 structured SQL queries**:
+* **Site & Payload Profiling:** `SELECT DISTINCT Launch_Site`, total payload mass for NASA (`CRS`), and mean payload mass for `F9 v1.1`.
+* **Milestone & Filtering Queries:** First successful ground-pad (`RTLS`) landing date, drone-ship (`ASDS`) successes with `4,000–6,000 kg` payloads, and 2015 drone-ship failure records.
+* **Aggregations & Rankings:** Grouped `Mission_Outcome` counts, subquery ranking of maximum-payload boosters, and chronological outcome ranking between `2010-06-04` and `2017-03-20`.
+
+
+
+## Interactive Visual Analytics – Methodology (Rubric 1.10)
+
+* **Folium Geospatial Mapping (`lab_jupyter_launch_site_location.ipynb`):**
+* Plotted all launch sites on interactive map tiles using `folium.Marker` and `folium.Circle`.
+* Added `MarkerCluster` layers color-coded by landing outcome (green = success, red = failure) and calculated Haversine distances to coastlines, railways, highways, and cities using `MousePosition` and `PolyLine`.
+
+
+* **Plotly Dash Application (`spacex_dash_app.py`):**
+* Built an interactive web dashboard featuring a searchable `dcc.Dropdown` (All Sites vs. individual pads), a dynamic `dcc.Graph` **Success Pie Chart**, a `dcc.RangeSlider` (`0–10,000 kg`), and a **Payload vs. Outcome Scatter Plot** colored by `Booster Version Category`.
+
+
+
+## EDA Results: Flight Number & Payload vs. Launch Site (Rubric 1.11)
+
+```{r eda_scatter_sites, fig.height=3.9}
+p1 <- ggplot(spacex_df, aes(x = FlightNumber, y = LaunchSite, color = Outcome_Label)) +
+  geom_jitter(height = 0.12, size = 2.4, alpha = 0.85) +
+  scale_color_manual(values = c("Success (1)" = "#1b9e77", "Failure (0)" = "#d95f02")) +
+  labs(title = "Flight Number vs. Launch Site", x = "Flight Number", y = NULL, color = "Landing") +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "bottom")
+
+p2 <- ggplot(spacex_df, aes(x = PayloadMass, y = LaunchSite, color = Outcome_Label)) +
+  geom_jitter(height = 0.12, size = 2.4, alpha = 0.85) +
+  scale_color_manual(values = c("Success (1)" = "#1b9e77", "Failure (0)" = "#d95f02")) +
+  labs(title = "Payload Mass (kg) vs. Launch Site", x = "Payload Mass (kg)", y = NULL, color = "Landing") +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "bottom")
+
+gridExtra::grid.arrange(p1, p2, ncol = 2)
+
+```
+
+* **Takeaway:** Later flights (`FlightNumber > 40`) succeed consistently across all sites; **CCAFS SLC 40** handles the highest volume (`55` launches), while **KSC LC 39A** (`77.3%`) and **VAFB SLC 4E** (`76.9%`) achieve the highest success ratios.
+
+## EDA Results: Orbit Success Rates & Yearly Trend (Rubric 1.11)
+
+```{r eda_bar_trend, fig.height=3.9}
+orbit_summary <- spacex_df %>%
+  group_by(Orbit) %>%
+  summarise(SuccessRate = mean(Class), Count = n(), .groups = "drop")
+
+p3 <- ggplot(orbit_summary, aes(x = reorder(Orbit, SuccessRate), y = SuccessRate)) +
+  geom_col(fill = "#2b8cbe") +
+  geom_text(aes(label = scales::percent(SuccessRate, accuracy = 1)), hjust = -0.1, size = 3.2) +
+  coord_flip() +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1.15)) +
+  labs(title = "Landing Success Rate by Orbit", x = "Orbit", y = "Success Rate") +
+  theme_minimal(base_size = 11)
+
+year_summary <- spacex_df %>%
+  group_by(Year) %>%
+  summarise(SuccessRate = mean(Class), .groups = "drop")
+
+p4 <- ggplot(year_summary, aes(x = Year, y = SuccessRate)) +
+  geom_line(color = "#1f4e78", linewidth = 1.2) +
+  geom_point(color = "#1f4e78", size = 2.5) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  scale_x_continuous(breaks = seq(2010, 2020, 2)) +
+  labs(title = "Yearly Booster Landing Success Trend", x = "Year", y = "Success Rate") +
+  theme_minimal(base_size = 11)
+
+gridExtra::grid.arrange(p3, p4, ncol = 2)
+
+```
+
+* **Takeaway:** `ES-L1`, `GEO`, `HEO`, and `SSO` achieved **100%** recovery, while heavy `GTO` missions (`51.9%`) face steeper propellant margins. Annual recovery rose from **0% (2010–2012)** to **>80% (2017–2020)**.
+
+## EDA with SQL Results: Launch Sites & Payloads (Rubric 1.12)
+
+```{r sql_part1}
+sql_sites <- sqldf("
+  SELECT
+    Launch_Site,
+    COUNT(*) AS Total_Missions,
+    SUM([Payload_Mass__kg_]) AS Total_Payload_kg,
+    ROUND(AVG([Payload_Mass__kg_]), 1) AS Avg_Payload_kg
+  FROM sql_df
+  GROUP BY Launch_Site
+  ORDER BY Total_Missions DESC
+")
+kable(sql_sites, caption = "SQL Summary: Launch Volume & Payload Mass by Launch Site")
+
+```
+
+* **Key SQL Findings (Queries 1–5):**
+* **Unique Launch Sites:** `CCAFS LC-40`, `VAFB SLC-4E`, `KSC LC-39A`, and `CCAFS SLC-40`.
+* **NASA CRS Total Payload:** **`45,596 kg`** across all NASA Commercial Resupply missions.
+* **F9 v1.1 Average Payload:** **`2,534.7 kg`** (`~2,535 kg`).
+* **First Successful Ground-Pad Landing (`RTLS`):** **`2015-12-22`** (Orbcomm OG2 Mission 2).
+
+
+
+## EDA with SQL Results: Outcomes, Rankings & Time Analysis (Rubric 1.12)
+
+```{r sql_part2}
+sql_outcomes <- sqldf("
+  SELECT
+    [Landing_Outcome] AS Landing_Outcome,
+    COUNT(*) AS Mission_Count
+  FROM sql_df
+  WHERE Date BETWEEN '2010-06-04' AND '2017-03-20'
+  GROUP BY [Landing_Outcome]
+  ORDER BY Mission_Count DESC
+")
+kable(sql_outcomes, caption = "SQL Time-Window Ranking (2010-06-04 to 2017-03-20)")
+
+```
+
+* **Key SQL Findings (Queries 6–10):**
+* **ASDS Success (`4,000–6,000 kg`):** Boosters `B1022`, `B1026`, `B1021.2`, and `B1031.2`.
+* **Max Payload Boosters (`15,600 kg`):** `B1048.4`, `B1049.4`, `B1051.3`, `B1056.4`, `B1048.5`, `B1051.4`, `B1049.5`, `B1060.2`, `B1058.3`, `B1051.6`, `B1060.3`, `B1049.7`.
+* **2015 Drone-Ship Failures:** `B1012` (`2015-01-10`) and `B1015` (`2015-04-14`).
+
+
+
+## Interactive Map Results – Folium (Rubric 1.13)
+
+```{r folium_img, out.width="78%"}
+show_screenshot("screenshots/folium_map.png", "Folium Launch Site Markers, Clusters & Proximity Lines")
+
+```
+
+* **Geospatial Findings:**
+* **Coastal Proximity:** All launch pads sit **< 1.5 km** from the Atlantic or Pacific coastline (`CCAFS SLC-40` is `~0.9 km` from shore) to ensure safe downrange rocket trajectories away from populated areas.
+* **Transport Infrastructure:** Launch complexes sit directly adjacent to dedicated rail lines (`~1.2 km`) and highways (`~1.0 km`) for heavy booster transport, while remaining **> 15 km** away from major urban centers (e.g., Titusville / Cape Canaveral).
+
+
+
+## Plotly Dash Dashboard Results (Rubric 1.14)
+
+```{r dash_img, out.width="78%"}
+show_screenshot("screenshots/plotly_dash.png", "Plotly Dash Success Pie Chart & Payload Scatter Plot")
+
+```
+
+* **Dashboard Findings:**
+* **Largest Share of Total Successes (`ALL` Sites):** **KSC LC-39A** accounts for **41.7%** of all successful booster recoveries (`10` of `24` successes in the Dash dataset).
+* **Highest Site-Specific Success Ratio:** **KSC LC-39A** leads with **76.9%** (`10` successes vs. `3` failures).
+* **Payload Sweet Spot:** Payloads between **2,000 kg and 5,500 kg** yield the highest landing success rate, with **Block 5 (`B5`)** and **FT** boosters outperforming earlier `v1.0`/`v1.1` configurations.
+
+
+
+## Predictive Analysis – Methodology & Results (Rubric 1.15)
+
+```{r ml_img, out.width="72%"}
+show_screenshot("screenshots/confusion_matrix.png", "Model Accuracy Comparison & Test Confusion Matrix")
+
+```
+
+| Classifier (`GridSearchCV`, 10-Fold CV) | Best CV Validation Accuracy | Unseen Test Set Accuracy (`n = 18`) |
+| --- | --- | --- |
+| **Logistic Regression** (`C=0.01, l2`) | `84.64%` | **`83.33%`** |
+| **Support Vector Machine (SVM)** (`sigmoid`) | `84.82%` | **`83.33%`** |
+| **Decision Tree Classifier** (`gini`) | `87.50%` | **`83.33%`** |
+| **K-Nearest Neighbors (KNN)** (`k=10`) | `84.82%` | **`83.33%`** |
+
+* **Model Evaluation & Best Model Explanation:** All four tuned models achieved **`83.33%` accuracy (`15/18` correct)** on the held-out test set. **Decision Tree** achieved the highest cross-validation accuracy (`87.50%`), while **Logistic Regression / SVM** produced identical test confusion matrices (`12 True Positives`, `3 True Negatives`, `3 False Positives`, `0 False Negatives` — **100% recall** on successful landings).
+
+## Conclusion & Innovative Insights (Rubric 1.15)
+
+* **Key Empirical Takeaways:**
+* **Hardware & Operational Learning:** Booster recovery matured rapidly from experimental ocean splashdowns in 2013–2014 to **>84% success by 2020**, driven by `Block 5` upgrades, grid fins, and landing legs.
+* **Mission Profile Impact:** Moderate payloads (`2,000–5,500 kg`) to `LEO`/`ISS`/`SSO` from **KSC LC-39A** or **VAFB SLC 4E** offer the highest recovery probability.
+
+
+* **Creative & Innovative Business Insights:**
+* **Quantified Economic Value:** At ~**$103M** estimated savings per reused booster (`$165M` expendable market benchmark vs. `$62M` SpaceX Falcon 9 price), predicting recovery with **83.3% accuracy** allows launch underwriters and mission planners to model fleet turnaround budgets reliably.
+* **Next Steps:** Incorporate live upper-atmosphere wind shear telemetry, booster turnaround intervals, and ensemble gradient boosting (`XGBoost`) to eliminate the remaining false positives on heavy `GTO` missions.
+
+

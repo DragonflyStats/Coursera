@@ -1,0 +1,324 @@
+---
+title: "In-Demand Technology Skills & Global Developer Trends"
+subtitle: "IBM Data Analyst Capstone Project Report"
+author: "Kevin O'Brien"
+date: "`r Sys.Date()`"
+output:
+  ioslides_presentation:
+    widescreen: true
+    smaller: true
+  pptx_presentation:
+    slide_level: 2
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.align = "center",
+  fig.width = 8.5,
+  fig.height = 4.0,
+  dpi = 180
+)
+
+library(tidyverse)
+library(readxl)
+library(scales)
+library(knitr)
+
+# Define project directories
+base_dir        <- "C:/Users/kilbi/Documents/GitHub/Data_Engineering/IBM_Data_Analyst/09_Data_Analyst_Capstone"
+outputs_dir     <- file.path(base_dir, "Outputs")
+screenshots_dir <- file.path(base_dir, "Screenshots")
+
+# Load pre-processed datasets from Outputs/
+pop_lang <- read_csv(file.path(outputs_dir, "popular-languages.csv"), show_col_types = FALSE)
+job_loc  <- read_excel(file.path(outputs_dir, "job-postings.xlsx"), sheet = "Job_Postings_By_Location")
+job_tech <- read_excel(file.path(outputs_dir, "job-postings.xlsx"), sheet = "Job_Postings_By_Skill")
+
+lang_curr <- read_csv(file.path(outputs_dir, "ls_lang_current.csv"), show_col_types = FALSE)
+lang_fut  <- read_csv(file.path(outputs_dir, "ls_lang_future.csv"), show_col_types = FALSE)
+db_curr   <- read_csv(file.path(outputs_dir, "ls_db_current.csv"), show_col_types = FALSE)
+db_fut    <- read_csv(file.path(outputs_dir, "ls_db_future.csv"), show_col_types = FALSE)
+survey_df <- read_csv(file.path(outputs_dir, "survey_results_updated.csv"), show_col_types = FALSE)
+
+# Helper for clean horizontal bar charts
+plot_top10_bar <- function(df, col_name, title_txt, x_lab = "Respondent Count", fill_hex = "#1f78b4") {
+  df %>%
+    filter(!is.na(.data[[col_name]])) %>%
+    count(Item = .data[[col_name]], sort = TRUE) %>%
+    slice_head(n = 10) %>%
+    mutate(Item = reorder(Item, n)) %>%
+    ggplot(aes(x = Item, y = n)) +
+    geom_col(fill = fill_hex, width = 0.72) +
+    geom_text(aes(label = comma(n)), hjust = -0.15, size = 3.5) +
+    coord_flip() +
+    scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.16))) +
+    labs(title = title_txt, x = NULL, y = x_lab) +
+    theme_minimal(base_size = 12) +
+    theme(panel.grid.major.y = element_blank(), plot.title = element_text(face = "bold"))
+}
+
+```
+
+## Slide 1: Title & Project Context
+
+* **Title:** In-Demand Technology Skills & Global Developer Trends
+* **Client Scenario:** Global IT Consulting Firm — Strategic Workforce & Practice Planning
+* **Analyst:** Kevin O'Brien
+* **Deliverable:** End-to-End Multi-Source Data Analysis & Interactive Looker Studio Dashboard ($N = 18,845$ verified developer records; $27,005$ job postings)
+
+---
+
+## Slide 2: Executive Summary
+
+* **Business Objective:** Identify current and emerging programming languages, databases, cloud platforms, and web frameworks to guide technical recruiting, bench upskilling, and salary benchmarking.
+* **Key Market Findings:**
+* **High-Volume Demand:** **JavaScript** (2,241 job postings; 14,839 active users) and **Python** (1,165 postings; top desired language next year) anchor enterprise hiring.
+* **Compensation Leaders:** **Swift** commands the highest average salary (**$130,801**), followed by **Python ($114,383)** and **C++ ($113,865)**.
+
+
+* **Infrastructure Modernization:** **PostgreSQL** ranks #1 in both current usage and future demand, while **AWS**, **Microsoft Azure**, and **Google Cloud** dominate cloud adoption.
+
+
+
+---
+
+## Slide 3: Project Outline & Analytical Roadmap
+
+1. **Data Collection:** Ingested Stack Overflow Developer Survey data, REST API job postings (`jobs.json`), and web-scraped compensation benchmarks (`popular-languages.csv`).
+
+
+2. **Data Wrangling:** Standardized missing records, deduplicated respondent profiles ($N = 18,845$), normalized education labels, and unnested semicolon-delimited technology arrays.
+3. **Exploratory Data Analysis (EDA):** Evaluated distributions, outliers, and correlations across respondent age, compensation (`ConvertedCompYearly`), and workweek hours (`WorkWeekHrs`).
+4. **Interactive Dashboarding:** Built a 3-tab **Google Looker Studio** executive dashboard covering *Current Technology Usage*, *Future Technology Trends*, and *Demographics*.
+5. **Strategic Recommendations:** Synthesized hiring, training, and regional sourcing priorities.
+
+---
+
+## Slide 4: Data Collection Methodology
+
+* **Source 1 — Stack Overflow Developer Survey (`survey_data.csv`):**
+* 65,437 global survey responses capturing active and desired languages, databases, platforms, web frameworks, compensation, and demographics.
+
+
+* **Source 2 — Labor Market Jobs API (`jobs.json` $\rightarrow$ `job-postings.xlsx`):**
+* Extracted 27,005 active technology job listings via `jsonlite` and parsed pipe-delimited `Key Skills` (`|`) and metro `Location` counts.
+
+
+
+
+* **Source 3 — Web-Scraped Compensation Survey (`popular-languages.csv`):**
+* Extracted annual salary benchmarks across 10 core programming languages using `rvest` HTML table parsing.
+
+
+
+
+
+---
+
+## Slide 5: Data Wrangling & Preparation Pipeline
+
+* **Deduplication & Completeness Filtering:** Filtered raw survey responses to **18,845 unique, complete respondent profiles** (`survey_results_updated.csv`) for demographic reconciliation.
+* **String & Delimiter Normalization:**
+* Harmonized smart apostrophes in `EdLevel` (e.g., `Bachelor's degree`) so Looker Studio grouping keys match cleanly.
+* Split semicolon-delimited multi-select fields (`LanguageHaveWorkedWith`, `DatabaseWantToWorkWith`, etc.) into normalized long-format tables (`ls_*_current.csv`, `ls_*_future.csv`).
+
+
+* **Outlier & Missing Value Treatment:** Removed extreme invalid values in annual compensation and weekly work hours prior to distributional analysis.
+
+---
+
+## Slide 6: Exploratory Data Analysis — Respondent Profile & Compensation
+
+* **Core Workforce Age:** **68.6%** of respondents fall between ages **25 and 44** (**41.3%** aged 25–34; **27.3%** aged 35–44), forming an experienced mid-career talent base.
+* **Educational Attainment:** **72.3%** hold a university degree (**45.8%** Bachelor's degree; **26.5%** Master's degree).
+* **Workweek & Compensation Patterns:**
+* Median weekly working hours center tightly around **40 hours/week**, with right-skewed outliers above 60 hours.
+* Annual compensation (`ConvertedCompYearly`) exhibits strong positive skewness driven by senior engineering roles in North America and Western Europe.
+
+
+
+---
+
+## Slide 7: Job Postings Analysis (Jobs API)
+
+```{r slide7_jobs, fig.height=3.9}
+job_tech %>%
+  mutate(Technology = reorder(Technology, Job_Postings)) %>%
+  ggplot(aes(x = Technology, y = Job_Postings)) +
+  geom_col(fill = "#1f78b4", width = 0.72) +
+  geom_text(aes(label = comma(Job_Postings)), hjust = -0.15, size = 3.5) +
+  coord_flip() +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.16))) +
+  labs(
+    title = "Job Postings by Key Technology Skill (Jobs API)",
+    x = NULL,
+    y = "Number of Job Postings"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.major.y = element_blank(), plot.title = element_text(face = "bold"))
+
+```
+
+* **Insight:** **JavaScript** (2,241) and **Python** (1,165) lead overall skill demand, followed by enterprise staples **Java** (1,093), **C#** (977), and **C++** (816).
+
+---
+
+## Slide 8: Average Annual Salary by Programming Language
+
+```{r slide8_salary, fig.height=3.9}
+pop_lang %>%
+  mutate(
+    Salary_Num = parse_number(`Average Annual Salary`),
+    Language   = reorder(Language, Salary_Num)
+  ) %>%
+  ggplot(aes(x = Language, y = Salary_Num)) +
+  geom_col(fill = "#2b8cbe", width = 0.72) +
+  geom_text(aes(label = `Average Annual Salary`), hjust = -0.12, size = 3.5) +
+  coord_flip() +
+  scale_y_continuous(labels = dollar_format(), expand = expansion(mult = c(0, 0.18))) +
+  labs(
+    title = "Average Annual Salary by Programming Language (USD)",
+    x = NULL,
+    y = "Average Annual Salary"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.major.y = element_blank(), plot.title = element_text(face = "bold"))
+
+```
+
+* **Insight:** Specialized mobile and systems languages—**Swift ($130,801)**, **Python ($114,383)**, and **C++ ($113,865)**—command top compensation premiums.
+
+
+
+---
+
+## Slide 9: Top 10 Programming Languages — Current Usage
+
+```{r slide9_lang_curr, fig.height=3.9}
+plot_top10_bar(lang_curr, "Technology", "Top 10 Programming Languages Currently Used", fill_hex = "#1f78b4")
+
+```
+
+* **Insight:** Web and data core technologies dominate active production stacks, led by **JavaScript**, **SQL**, **HTML/CSS**, **TypeScript**, and **Python**.
+
+---
+
+## Slide 10: Top 10 Programming Languages — Future Demand
+
+```{r slide10_lang_fut, fig.height=3.9}
+plot_top10_bar(lang_fut, "Technology", "Top 10 Programming Languages Desired Next Year", fill_hex = "#33a02c")
+
+```
+
+* **Insight:** **Rust** and **Go** break into the Top 10 desired languages alongside **Python** and **TypeScript**, reflecting strong developer momentum toward memory-safe and cloud-native backends.
+
+---
+
+## Slide 11: Top 10 Databases — Current Usage
+
+```{r slide11_db_curr, fig.height=3.9}
+plot_top10_bar(db_curr, "Technology", "Top 10 Databases Currently Used", fill_hex = "#1f78b4")
+
+```
+
+* **Insight:** Open-source relational and embedded engines (**PostgreSQL**, **MySQL**, **SQLite**) outpace commercial legacy systems (**Microsoft SQL Server**, **Oracle**).
+
+---
+
+## Slide 12: Top 10 Databases — Future Demand
+
+```{r slide12_db_fut, fig.height=3.9}
+plot_top10_bar(db_fut, "Technology", "Top 10 Databases Desired Next Year", fill_hex = "#33a02c")
+
+```
+
+* **Insight:** **PostgreSQL** widens its lead as the #1 desired database, while **Redis** rises to #2 and **Supabase** enters the Top 10 as legacy **Oracle** drops out.
+
+---
+
+## Slide 13: Interactive Dashboard Overview (Google Looker Studio)
+
+* **Architecture:** Built a 3-tab interactive BI application in **Google Looker Studio** backed by 9 normalized CSV tables ($N = 18,845$ unique respondents):
+1. **Tab 1 — `Current Technology Usage`:** Active adoption across Languages (Horizontal Bar), Databases (Vertical Column), Cloud Platforms (Word Cloud), and Web Frameworks (Bubble Chart).
+2. **Tab 2 — `Future Technology Trends`:** Forward-looking developer demand across Languages, Databases, Desired Platforms (Treemap), and Web Frameworks.
+3. **Tab 3 — `Demographics`:** Workforce breakdown by Age (Pie Chart), Country (Filled Geo Map), Education Level (Distribution Curve), and Age $\times$ Education (Stacked Column).
+
+
+
+---
+
+## Slide 14: Dashboard Tab 1 — Current Technology Usage
+
+```{r slide14_dash, out.width="82%"}
+knitr::include_graphics(file.path(screenshots_dir, "Slide_14_Current_Technology_Usage.PNG"))
+
+```
+
+* **Key Takeaway:** **AWS**, **Microsoft Azure**, and **Google Cloud** anchor cloud infrastructure alongside **JavaScript/SQL/Python** and **PostgreSQL**.
+
+---
+
+## Slide 15: Dashboard Tab 2 — Future Technology Trends
+
+```{r slide15_dash, out.width="82%"}
+knitr::include_graphics(file.path(screenshots_dir, "Slide_15_Future_Technology_Trends.PNG"))
+
+```
+
+* **Key Takeaway:** Forward demand consolidates around **PostgreSQL**, **Redis**, **AWS**, **Rust**, and **Go**, signaling sustained cloud-native modernization.
+
+---
+
+## Slide 16: Dashboard Tab 3 — Global Developer Demographics
+
+```{r slide16_dash, out.width="82%"}
+knitr::include_graphics(file.path(screenshots_dir, "Slide_16_Demographics.PNG"))
+
+```
+
+* **Key Takeaway:** Talent density concentrates in the **United States (3,441)**, **Germany (1,339)**, **India (1,316)**, and the **UK (1,053)**, led by **25–34-year-old Bachelor's and Master's graduates**.
+
+---
+
+## Slide 17: Discussion — Strategic Implications
+
+* **Open-Source Database Migration:** **PostgreSQL** leads both current adoption and future intent while **Oracle** exits the Top 10 desired list—confirming sustained enterprise migration off proprietary RDBMS licenses.
+* **Polyglot Full-Stack & Cloud Convergence:** Developers pair **TypeScript/JavaScript** frontends with **Python**, **Go**, or **Rust** microservices deployed on **AWS**, **Azure**, or **Google Cloud**.
+* **Compensation vs. Hiring Volume Trade-Off:** High-volume hiring targets **JavaScript** and **Python**, whereas specialized **Swift** and **C++** roles require top-decile salary budgets ($113k–$131k+).
+
+
+
+---
+
+## Slide 18: Overall Findings Summary
+
+| Analytical Dimension | Top Current Leaders | Top Future / Growth Leaders | Strategic Signal |
+| --- | --- | --- | --- |
+| **Languages** | JavaScript, SQL, HTML/CSS, TypeScript, Python | JavaScript, SQL, TypeScript, Python, **Go**, **Rust** | Strong shift toward typed & systems languages |
+| **Databases** | PostgreSQL, MySQL, SQLite, MongoDB | **PostgreSQL**, **Redis**, SQLite, MySQL, **Supabase** | Open-source & in-memory caching dominance |
+| **Cloud Platforms** | AWS, Microsoft Azure, Google Cloud, Cloudflare | AWS, Google Cloud, Azure, Cloudflare, Vercel | Multi-cloud & edge deployment standard |
+| **Talent Pool** | Ages 25–44 (68.6%); Bachelor's/Master's (72.3%) | US, Germany, India, UK core hubs | Mid-career, degree-qualified global workforce |
+
+---
+
+## Slide 19: Conclusion & Actionable Recommendations
+
+1. **Prioritize Core Practice Upskilling:** Invest consulting bench training in **Python**, **TypeScript**, **PostgreSQL**, and **AWS/Azure** to align with both client job postings and developer preference.
+2. **Launch Emerging Systems Capabilities:** Build specialized delivery squads in **Rust** and **Go** to capture high-performance cloud and infrastructure modernization engagements.
+3. **Optimize Regional Recruiting & Compensation Bands:** Focus talent acquisition in primary hubs (**US, Germany, India, UK**) targeting **25–44-year-old** engineers, while benchmarking offers against **Swift ($130.8k)** and **Python ($114.4k)** market rates.
+
+
+
+---
+
+## Slide 20: Appendix — Reproducible Pipeline & Data Assets
+
+* **Survey & Demographic Assets (`Outputs/`):** `survey_results_updated.csv` ($N = 18,845$ unique rows) and 8 normalized technology tables (`ls_lang_current.csv`, `ls_lang_future.csv`, `ls_db_current.csv`, `ls_db_future.csv`, `ls_plat_current.csv`, `ls_plat_future.csv`, `ls_web_current.csv`, `ls_web_future.csv`).
+* **External Labor & Salary Assets (`Outputs/`):** `job-postings.xlsx` (27,005 job records across location and skill tabs) and `popular-languages.csv` (10 language salary benchmarks).
+
+
+* **Dashboard Captures (`Screenshots/`):** `Slide_14_Current_Technology_Usage.PNG`, `Slide_15_Future_Technology_Trends.PNG`, and `Slide_16_Demographics.PNG`.
+* **Software Stack:** R (`tidyverse`, `readxl`, `ggplot2`, `knitr`, `rmarkdown`, `pagedown`) and **Google Looker Studio**.
