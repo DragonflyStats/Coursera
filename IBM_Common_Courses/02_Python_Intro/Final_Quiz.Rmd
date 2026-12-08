@@ -1,0 +1,980 @@
+1.
+Question 1
+What data type does the value 1.0 belong to?
+
+
+str
+
+
+
+complex
+
+
+
+int
+
+
+
+float
+
+
+--------------------------------------------------------
+
+### Question 2
+
+Given the string Name="EMILY", which statement would provide the index of 0?
+
+
+A. Name.find("I")
+B. Name.find("E")
+C. Name.find("L")
+D. Name.find("Y")
+
+The correct answer is B. Name.find("E"). 
+
+The find method returns the lowest index at which the substring (in this case, "E") is found in the string "EMILY". 
+
+Since "E" is the first character, its index is 0.
+
+--------------------------------------------------------
+
+### Question 3
+
+Which of the following code segments would generate an output of "0.5"?
+
+
+A. 1/2
+B. 2//1
+C. 2/1
+D. 1//2
+
+The correct answer is A. 1/2. This code segment performs a division operation that results in a floating-point number, 0.5.
+
+--------------------------------------------------------
+
+### Question 4
+Complete the statement. Dictionary items can be:
+
+
+A. Stored in duplicate keys
+B. Only one data type
+C. Numerous data types
+D. A collection of strings only
+
+The correct answer is C. Numerous data types. Dictionary items in Python can hold various data types, such as strings, integers, lists, and even other dictionaries, making them incredibly versatile.
+
+--------------------------------------------------------
+
+### Question 4
+Complete the statement. Dictionary items can be:
+
+
+A. Stored in duplicate keys
+B. Only one data type
+C. Numerous data types
+D. A collection of strings only
+
+
+The correct answer is C. Numerous data types. Dictionary items in Python can hold various data types, such as strings, integers, lists, and even other dictionaries, making them incredibly versatile.
+
+---------------------------------------------------
+
+### Question 5
+In a list or tuple, what does the index of "1" represent?
+
+
+A. The second element
+B. The first element
+C. The last element
+D. The third element
+
+
+The correct answer is A. The second element. In both lists and tuples, indexing starts at 0, so an index of 1 refers to the second element.
+
+---------------------------------------------------
+
+### Question 6
+What outcome does the operation '1:2,3:4'.split(':') produce?
+
+
+A. ['1,2', '3,4']
+B. ['1', '2,3', '4']
+C. ['1,2,3,4']
+D. ['1', '2', '3', '4']
+
+The correct answer is B. ['1', '2,3', '4'].
+
+Here's why: The split(':') method splits the string at each colon :, resulting in three parts: '1', '2,3', and '4'.
+
+---------------------------------------------------
+
+
+### Question 7
+If A is a list, what happens with this segment of code: a=set(A)?
+
+A. It casts the list “a” to the set “A”
+B. It casts the list “A” to the set “a”
+C. It returns an ordered list.
+D. It returns an error
+
+
+The correct answer is B. It casts the list “A” to the set “a”. 
+This segment of code converts the list A into a set a, effectively removing any duplicate elements and creating an unordered collection of unique elements.
+
+---------------------------------------------------
+
+
+### Question 8
+What will be the output if x=7?
+
+<pre><code>
+if(x!=1): 
+
+ print('Hi') 
+
+else: 
+
+ print('Hello')
+
+print('Mike')
+
+</code></pre>
+
+Hello
+
+ Mike
+
+
+
+Hi
+
+ Mike
+
+
+
+Mike
+
+
+
+Hello
+
+
+Status: [object Object]
+
+9.
+Question 9
+What is an error that occurs during the execution of code?
+
+
+Exception handling
+
+
+
+Exception
+
+
+
+Finally
+
+
+
+Error messages
+
+
+Status: [object Object]
+
+10.
+Question 10
+What add function would return the value 2?
+
+
+def add(x): 
+
+    return(x+x) 
+
+
+add(1) 
+
+
+
+
+def add(x): 
+
+    return(x+x) 
+
+
+add('1') 
+
+
+
+
+def add(x): 
+
+    return(x+x+x) 
+
+
+add('1') 
+
+
+
+
+def add(x): 
+
+    return(x + x + x) 
+
+
+add(1) 
+
+
+
+Status: [object Object]
+
+11.
+Question 11
+What code segment would output the following?
+
+1
+
+3
+
+4
+
+
+for i in range(1,5): 
+
+       if (i!=2): 
+
+           print(i)
+
+
+
+
+for i in range(1,5): 
+
+       if (i!=1): 
+
+           print(i)
+
+
+
+
+for i in range(1,5): 
+
+       if (i!=5): 
+
+           print(i)
+
+
+
+
+for i in range(1,5): 
+
+      if (i==2): 
+
+          print(i)
+
+
+
+Status: [object Object]
+
+12.
+Question 12
+Consider the class Rectangle, what are the data attributes?
+
+class Rectangle(object): 
+
+    def __init__(self,width=2,height =3,color='r'):
+
+        self.height=height 
+
+        self.width=width 
+
+        self.color=color 
+
+    def drawRectangle(self): 
+
+        import matplotlib.pyplot as plt 
+
+        plt.gca().add_patch(plt.Rectangle((0, 0),self.width, self.height ,fc=self.color)) 
+
+        plt.axis('scaled') plt.show()
+
+
+
+import matplotlib
+
+
+
+__init__
+
+
+
+drawRectangle
+
+
+
+self.height, self.width, self.color
+
+
+Status: [object Object]
+
+13.
+Question 13
+Which method arranges the elements in a given list in a particular ascending or descending order?
+
+
+replace()
+
+
+
+join()
+
+
+
+split()
+
+
+
+sort()
+
+
+Status: [object Object]
+
+14.
+Question 14
+What outcome do the following lines of code produce?
+
+a=np.array([0,1,0,1,0]) 
+
+b=np.array([1,0,1,0,1]) 
+
+a/b 
+
+
+
+array([0.1, 1.0, 0.1, 1.0, 0.1])
+
+
+
+array([0, 0, 0, 0, 0])
+
+
+
+array([1, 1, 1, 1, 1])
+
+
+
+Division by zero error
+
+
+Status: [object Object]
+
+15.
+Question 15
+What outcome do the following lines of code produce?
+
+a=np.array([10,9,8,7,6]) 
+
+a+1
+
+
+
+array([110,19,18,17,16])
+
+
+
+array([101,91,81,71,61])
+
+
+
+array([11,10,9,8,7])
+
+
+
+array([9, 8, 7, 6, 5])
+
+
+Status: [object Object]
+
+16.
+Question 16
+Which of the following is a two-dimensional data structure by default?
+
+
+Pandas Dataframe
+
+
+
+Pandas Series
+
+
+
+Numpy array
+
+
+
+Numpy List
+
+
+Status: [object Object]
+
+---------------------------------------------
+### Question 17
+What is the method readline() used for?
+
+
+A. It always reads the first line from the text file.
+B. It reads 10 lines of a file at a time.
+C. It reads the entire file all at once.
+D. It helps to read one complete line from a given text file.
+
+
+---------------------------------------------
+### Question 18
+Consider the following line of code:
+
+with open("Example.txt","a") as file1:
+
+What mode is the file object in?
+
+
+A. binary
+B. append
+C. write
+D. read
+
+
+
+-------------------------------------------------------
+
+
+### Question  19
+What are the three main parts to a URL?
+
+
+A. Scheme, internet address, and route
+B. Put, route, and get
+C. Block, post, and route
+D. Get, post, and scheme
+
+
+-------------------------------------------------------
+
+
+### Question 20
+
+Which of the following python libraries are not commonly used while performing webscraping?
+
+
+A. Numpy
+B. BeautifulSoup
+C. Requests
+D. Pandas
+
+
+-------------------------------------------------------
+
+Coursera Honor----------------------------------------------
+
+### Question 1
+In Python, what signifies real numbers and utilizes a decimal point?
+
+
+float
+
+
+
+complex
+
+
+
+str
+
+
+
+int
+
+
+----------------------------------------------
+
+### Question 2
+Given the string Name="ABCDE", what outcome does the operation Name.find("B") produce?
+
+
+1
+
+
+
+2
+
+
+
+0
+
+
+
+5
+
+
+----------------------------------------------
+
+### Question 3
+What following code segment would produce an output of “0”?
+
+
+A. 1/2
+
+B. 2//1
+
+C. 1//2
+
+D. 2/1
+
+The correct answer is C. 1//2. The // operator performs floor division, which returns the largest integer less than or equal to the division result. So, 1//2 results in 0.
+
+
+----------------------------------------------
+
+### Question 4
+
+How many identical keys can a dictionary have?
+
+A. No limit
+
+B. 1
+
+C. 0
+
+D. 3
+
+The correct answer is B. 1. In a dictionary, keys must be unique. If you try to add a duplicate key, the existing key's value will be overwritten with the new value.
+
+----------------------------------------------
+
+### Question 5
+
+What is a tuple?
+
+
+A. A collection that is ordered and unchangeable
+
+B. A collection that is ordered and mutable
+
+C. A collection that is unordered and changeable
+
+D. A collection that is unordered and unchangeable
+
+The correct answer is A. A collection that is ordered and unchangeable. Tuples in Python are used to store multiple items in a single variable and are immutable, meaning their elements cannot be changed after they are created.
+
+----------------------------------------------
+
+### Question 6
+What line of code would produce this output: ['1','2','3','4']?
+
+
+A. '1,2,3,4'.split(',')
+
+B. '1,2,3,4'.join(',')
+
+C. '1,2,3,4'.reverse(',')
+
+D. '1,2,3,4'.split(':')
+
+The correct answer is A. '1,2,3,4'.split(','). This line of code splits the string '1,2,3,4' at each comma, resulting in the list ['1','2','3','4'].
+
+----------------------------------------------
+
+### Question 7
+
+Which of the following collection lacks order, indexing, and prohibits duplicate members?
+
+
+A. Dictionary
+
+B. Tuple
+
+C. Set
+
+D. List
+
+The correct answer is C. Set. Sets in Python are collections that are unordered, do not support indexing, and do not allow duplicate members.
+
+
+----------------------------------------------
+
+
+### Question 8
+For the below mentioned code, what value of x will produce the output:
+
+<pre><code>
+“Hi
+
+Mike”
+M/code></pre>
+
+The code segment is as follows
+
+<pre><<Code>
+if(x!=1): 
+
+ print('Hello') 
+
+else: 
+
+ print('Hi') 
+
+print('Mike') 
+
+<c/ode></pre>
+
+A. x="7"
+
+B. x=6
+
+C. x=1
+
+D. x = 0
+
+The value of x that will produce the output HiMike is C. x = 1.
+
+Here’s why:
+
+When x is 1, the condition if(x!=1) will evaluate to false, so the else block will execute, printing Hi.
+
+The print('Mike') statement always executes after the if-else block, so Mike is printed right after Hi, resulting in HiMike.
+
+----------------------------------------------
+
+### Question 9
+
+What is an error that occurs during the execution of code?
+
+
+A. Exception
+
+B. Error messages
+
+C. Exception handling
+
+D. Finally
+
+The correct answer is A. Exception. An exception is an error that occurs during the execution of code, disrupting the normal flow of the program.
+
+----------------------------------------------
+
+###  Question 10
+
+What add function would return the value 2?
+
+<pre><code>
+def add(x): 
+
+    return(x+x) 
+
+
+add(1) 
+<code></pre>
+
+
+
+def add(x): 
+
+    return(x+x+x) 
+
+
+add('1') 
+
+
+
+
+def add(x): 
+
+    return(x+x) 
+
+
+add('1') 
+
+
+
+
+def add(x): 
+
+    return(x + x + x) 
+
+
+add(1) 
+
+
+
+----------------------------------------------
+
+11.
+Question 11
+What code segment would output the following?
+
+2
+
+
+for i in range(1,5): 
+
+      if (i!=2):  
+
+          print(i)
+
+
+
+
+for i in range(1,5): 
+
+      if (i!=1): 
+
+          print(i)
+
+
+
+
+for i in range(1,5): 
+
+       if (i==2): 
+
+           print(i)
+
+
+
+
+for i in range(0,5): 
+
+      if (i!=1): 
+
+          print(i)
+
+
+
+----------------------------------------------
+
+12.
+Question 12
+Which method in the Rectangle class draws the rectangle?
+
+<pre><code>
+class Rectangle(object): 
+
+  def __init__(self,width=2,height =3,color='r'):
+
+    self.height=height 
+
+    self.width=width 
+
+    self.color=color 
+
+  def drawRectangle(self): 
+
+    import matplotlib.pyplot as plt 
+
+    plt.gca().add_patch(plt.Rectangle((0, 0),self.width, self.height ,fc=self.color)) 
+
+    plt.axis('scaled') plt.show()
+</code></pre>
+
+A. import matplotlib
+
+B. class Rectangle
+
+C. __init__
+
+D. drawRectangle
+
+The correct answer is D. drawRectangle. This method is responsible for importing matplotlib, creating a rectangle with the specified dimensions and color, and displaying it.
+
+
+
+----------------------------------------------
+
+13.
+Question 13
+Which method arranges the elements in a given list in a particular ascending or descending order?
+
+
+join()
+
+
+
+split()
+
+
+
+replace()
+
+
+
+sort()
+
+
+----------------------------------------------
+
+14.
+Question 14
+Which line of code, when executed, would generate the following output: array([0, 0, 0, 0, 0])?
+
+
+a=np.array([0,1,0,1,0]) 
+
+ b=np.array([1,0,1,0,1]) 
+
+ a*b
+
+
+
+
+a=np.array([0,1,0,1,0]) 
+
+ b=np.array([1,0,1,0,1]) 
+
+ a-b
+
+
+
+
+a=np.array([0,1,0,1,0]) 
+
+ b=np.array([1,0,1,0,1]) 
+
+ a/b
+
+
+
+
+a=np.array([0,1,0,1,0]) 
+
+ b=np.array([1,0,1,0,1]) 
+
+ a+b
+
+
+
+----------------------------------------------
+
+15.
+Question 15
+What outcome do the following lines of code produce?
+
+a=np.array([1,1,1,1,1]) 
+
+a+1
+
+
+array([0,0,0,0,0])
+
+
+
+array([1,1,1,1,1])
+
+
+
+array([11, 11, 11, 11, 11])
+
+
+
+array([2,2,2,2,2])
+
+
+----------------------------------------------
+
+
+### Question 16
+
+Which of the following is a two-dimensional data structure by default?
+
+
+A. Numpy array
+
+B. Numpy List
+
+C. Pandas Dataframe
+
+D. Pandas Series
+
+
+----------------------------------------------
+
+### Question 17
+Given the file object named file1, what output would the following line of code produce?
+
+<pre><code>
+for n in range(0, 2):
+
+    print(file1.readline())
+
+<code></pre>
+
+A It would output the first 2 lines from the text file.
+
+B. It would output 2 characters from the text file.
+
+C. It would output the first 3 lines from the text file.
+
+D. It would output the entire text file.
+
+
+The correct answer is A. It would output the first 2 lines from the text file.
+
+Here's why: The for loop iterates twice (from 0 to 1), and the readline() method reads one line at a time from the file, so it will print the first two lines.
+
+Got more questions or something else you’re curious about? Let's keep the momentum going!
+----------------------------------------------
+
+18.
+Question 18
+Which mode overwrites existing text in a file?
+
+
+Read “r”
+
+
+
+Append “a”
+
+
+
+Write “w”
+
+
+
+Read binary “rb”
+
+
+----------------------------------------------
+
+
+### Question 19
+What is scheme, internet address and route a part of?
+
+
+A. Error message
+
+B. URL
+
+C. Text file
+
+D. API
+
+The correct answer is B. URL. A URL (Uniform Resource Locator) consists of several components, including the scheme (protocol), internet address (domain name), and route (path to the resource).
+
+----------------------------------------------
+
+
+### Question 20
+
+What is the process of extraction of data from a website called?
+
+
+A. Data mining
+
+B. Web crawling
+
+C. Webscraping
+
+D. Crowd sourcing
+
+
+----------------------------------------------
