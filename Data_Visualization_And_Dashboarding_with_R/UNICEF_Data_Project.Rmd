@@ -1,0 +1,407 @@
+---
+title: "Global Access to Water, Sanitation, and Hygiene (WASH): Progress and Disparities (2000–2024)"
+author: "Kevin Patrick O'Brien"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    code_folding: hide
+    theme: cosmo
+    self_contained: true
+    fig_width: 10
+    fig_height: 6
+---
+
+```{r knitr-options, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 10,
+  fig.height = 6
+)
+
+```
+
+## Overview & Reproducible Data Pipeline
+
+This report examines global progress and regional disparities in household Water, Sanitation, and Hygiene (WASH) coverage and under-five child mortality from 2000 to 2024 using official WHO/UNICEF Joint Monitoring Programme (JMP) indicators and UN IGME estimates retrieved from the UNICEF Data Warehouse.
+
+```{r setup}
+library(tidyverse)
+library(countrycode)
+library(rnaturalearth)
+library(rnaturalearthdata)
+library(sf)
+library(viridis)
+library(scales)
+library(plotly)
+
+theme_wash <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 14, margin = margin(b = 4)),
+    plot.subtitle = element_text(color = "grey30", size = 10.5, margin = margin(b = 10)),
+    plot.caption = element_text(color = "grey45", size = 8.5, hjust = 0),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom",
+    strip.text = element_text(face = "bold")
+  )
+
+```
+
+```{r load-and-clean}
+project_dir <- "C:/Users/kilbi/Documents/GitHub/Data_Engineering/Data_Visualization_And_Dashboarding_with_R"
+cache_path  <- file.path(project_dir, "unicef_wash_cache.rds")
+
+stopifnot(file.exists(cache_path))
+raw_unicef <- readRDS(cache_path)
+
+year_col <- intersect(c("period", "time_period", "year"), names(raw_unicef))[1]
+val_col  <- intersect(c("obs_value", "value"), names(raw_unicef))[1]
+iso_col  <- intersect(c("iso3", "ref_area"), names(raw_unicef))[1]
+res_col  <- intersect(c("residence"), names(raw_unicef))[1]
+wlth_col <- intersect(c("wealth_quintile", "wealth"), names(raw_unicef))[1]
+
+df_clean <- raw_unicef %>%
+  mutate(
+    iso3_std = if (!is.na(iso_col)) as.character(.data[[iso_col]]) else NA_character_,
+    year = if (!is.na(year_col)) suppressWarnings(as.integer(substr(as.character(.data[[year_col]]), 1, 4))) else NA_integer_,
+    value = if (!is.na(val_col)) suppressWarnings(as.numeric(as.character(.data[[val_col]]))) else NA_real_,
+    residence_std = if (!is.na(res_col)) {
+      recode(as.character(.data[[res_col]]), "U" = "URBAN", "R" = "RURAL", "_T" = "TOTAL", .default = as.character(.data[[res_col]]))
+    } else {
+      "TOTAL"
+    },
+    wealth_std = if (!is.na(wlth_col)) {
+      recode(as.character(.data[[wlth_col]]), "_T" = "TOTAL", .default = as.character(.data[[wlth_col]]))
+    } else {
+      "TOTAL"
+    },
+    region = countrycode(iso3_std, origin = "iso3c", destination = "region", warn = FALSE),
+    country_name = countrycode(iso3_std, origin = "iso3c", destination = "country.name", warn = FALSE)
+  ) %>%
+  select(-any_of(c("iso3", "residence", "wealth_quintile"))) %>%
+  rename(iso3 = iso3_std, residence = residence_std, wealth_quintile = wealth_std) %>%
+  # Retain country/territory rows that map to a standard region (excludes pre-computed multi-country aggregates)
+  filter(!is.na(year), !is.na(value), !is.na(region))
+
+latest_year <- max(df_clean$year[df_clean$indicator == "WS_PPL_W-B"], na.rm = TRUE)
+
+```
+
+---
+
+## Figure 1: Regional Trajectories in Safely Managed Water and Sanitation (Line Plot)
+
+```{r fig1-line}
+fig1_data <- df_clean %>%
+  filter(
+    indicator %in% c("WS_PPL_W-SM", "WS_PPL_S-SM"),
+    year >= 2000, year <= latest_year
+  ) %>%
+  mutate(
+    service = recode(
+      indicator,
+      "WS_PPL_W-SM" = "Safely Managed Drinking Water",
+      "WS_PPL_S-SM" = "Safely Managed Sanitation"
+    )
+  ) %>%
+  group_by(region, service, year) %>%
+  summarise(
+    mean_cov = mean(value, na.rm = TRUE),
+    n_countries = n_distinct(iso3),
+    .groups = "drop"
+  ) %>%
+  filter(n_countries >= 3)
+
+ggplot(fig1_data, aes(x = year, y = mean_cov, color = region)) +
+  geom_line(linewidth = 1.1) +
+  facet_wrap(~service) +
+  scale_color_viridis_d(option = "D", end = 0.92, name = "World Bank Region") +
+  scale_y_continuous(limits = c(0, 100), labels = percent_format(scale = 1)) +
+  labs(
+    title = paste0("Figure 1: Regional Trajectories in Safely Managed WASH (2000–", latest_year, ")"),
+    subtitle = "Mean national coverage across reporting countries (regions with >= 3 reporting countries per year)",
+    x = "Year",
+    y = "Population Coverage (%)",
+    caption = "Source: WHO/UNICEF Joint Monitoring Programme (JMP) via UNICEF Data Warehouse."
+  ) +
+  theme_wash +
+  guides(color = guide_legend(nrow = 3))
+
+```
+
+---
+
+## Figure 2: Global Spatial Distribution of Safely Managed Drinking Water (Choropleth Map)
+
+```{r fig2-map}
+world_sf <- ne_countries(scale = "medium", returnclass = "sf") %>%
+  filter(iso_a3 != "ATA") %>%
+  mutate(iso_join = if_else(is.na(iso_a3) | iso_a3 == "-99", adm0_a3, iso_a3))
+
+map_data <- df_clean %>%
+  filter(indicator == "WS_PPL_W-SM", year == latest_year) %>%
+  group_by(iso3) %>%
+  summarise(value = mean(value, na.rm = TRUE), .groups = "drop")
+
+world_joined <- world_sf %>%
+  left_join(map_data, by = c("iso_join" = "iso3")) %>%
+  st_transform(crs = "+proj=eqearth")
+
+ggplot(world_joined) +
+  geom_sf(aes(fill = value), color = "grey70", linewidth = 0.15) +
+  scale_fill_viridis_c(
+    option = "viridis",
+    na.value = "grey90",
+    limits = c(0, 100),
+    labels = percent_format(scale = 1),
+    name = "Safely Managed\nWater (%)"
+  ) +
+  labs(
+    title = paste0("Figure 2: Safely Managed Drinking Water Coverage by Country (", latest_year, ")"),
+    subtitle = "Equal Earth projection; grey areas indicate territories without safely managed water estimates",
+    caption = "Source: WHO/UNICEF JMP Global Database & Natural Earth."
+  ) +
+  theme_wash +
+  theme(
+    axis.text = element_blank(),
+    panel.grid = element_blank(),
+    legend.position = "right"
+  )
+
+```
+
+---
+
+## Figure 3: Sanitation Service Tiers by Region (Stacked Bar Chart)
+
+```{r fig3-stacked-bar}
+san_levels <- c(
+  "WS_PPL_S-SM" = "Safely Managed",
+  "WS_PPL_S-B"  = "Basic",
+  "WS_PPL_S-L"  = "Limited (Shared)",
+  "WS_PPL_S-UI" = "Unimproved",
+  "WS_PPL_S-OD" = "Open Defecation"
+)
+
+fig3_data <- df_clean %>%
+  filter(indicator %in% names(san_levels), year == latest_year) %>%
+  group_by(region, indicator) %>%
+  summarise(avg_val = mean(value, na.rm = TRUE), .groups = "drop") %>%
+  mutate(tier = factor(san_levels[indicator], levels = rev(san_levels)))
+
+region_order_san <- fig3_data %>%
+  filter(indicator == "WS_PPL_S-SM") %>%
+  arrange(avg_val) %>%
+  pull(region)
+
+fig3_data <- fig3_data %>%
+  mutate(region = factor(region, levels = region_order_san))
+
+ggplot(fig3_data, aes(x = avg_val, y = region, fill = tier)) +
+  geom_col(position = "fill", width = 0.72, color = "white", linewidth = 0.25) +
+  scale_fill_viridis_d(option = "cividis", direction = 1, name = "Sanitation Tier") +
+  scale_x_continuous(labels = percent_format(), expand = c(0, 0)) +
+  labs(
+    title = paste0("Figure 3: Relative Mix of Regional Sanitation Tiers (", latest_year, ")"),
+    subtitle = "Ordered from lowest to highest regional mean share of safely managed sanitation",
+    x = "Relative Share of Reported Tier Means",
+    y = NULL,
+    caption = "Source: WHO/UNICEF JMP Global Database."
+  ) +
+  theme_wash +
+  guides(fill = guide_legend(reverse = TRUE, nrow = 2))
+
+```
+
+---
+
+## Figure 4: Lowest Basic Sanitation Coverage Across Countries (Dot / Lollipop Chart)
+
+```{r fig4-lowest-sanitation}
+fig4_data <- df_clean %>%
+  filter(indicator == "WS_PPL_S-B", year == latest_year) %>%
+  group_by(iso3, country_name, region) %>%
+  summarise(san_basic = mean(value, na.rm = TRUE), .groups = "drop") %>%
+  slice_min(order_by = san_basic, n = 20, with_ties = FALSE)
+
+ggplot(fig4_data, aes(x = san_basic, y = reorder(country_name, -san_basic))) +
+  geom_segment(
+    aes(x = 0, xend = san_basic, yend = reorder(country_name, -san_basic)),
+    color = "grey70", linewidth = 0.9
+  ) +
+  geom_point(aes(color = region), size = 3.2) +
+  scale_color_viridis_d(option = "D", end = 0.92, name = "Region") +
+  scale_x_continuous(limits = c(0, 100), labels = percent_format(scale = 1)) +
+  labs(
+    title = paste0("Figure 4: 20 Countries with Lowest Basic Sanitation Coverage (", latest_year, ")"),
+    subtitle = "Share of national population with at least basic sanitation facilities",
+    x = "Basic Sanitation Coverage (%)",
+    y = NULL,
+    caption = "Source: WHO/UNICEF JMP Global Database."
+  ) +
+  theme_wash +
+  guides(color = guide_legend(nrow = 3))
+
+```
+
+---
+
+## Figure 5: Within-Region Dispersion in Basic Drinking Water (Box-and-Jitter Plot)
+
+```{r fig5-boxplot}
+fig5_data <- df_clean %>%
+  filter(indicator == "WS_PPL_W-B", year == latest_year) %>%
+  group_by(iso3, country_name, region) %>%
+  summarise(water_basic = mean(value, na.rm = TRUE), .groups = "drop")
+
+ggplot(fig5_data, aes(x = reorder(region, water_basic, FUN = median), y = water_basic, fill = region)) +
+  geom_boxplot(alpha = 0.75, outlier.shape = NA, width = 0.55) +
+  geom_jitter(width = 0.16, size = 1.7, alpha = 0.7, color = "grey20") +
+  coord_flip() +
+  scale_fill_viridis_d(option = "D", guide = "none") +
+  scale_y_continuous(limits = c(0, 100), labels = percent_format(scale = 1)) +
+  labs(
+    title = paste0("Figure 5: Distribution of National Basic Drinking Water Access by Region (", latest_year, ")"),
+    subtitle = "Boxes show median and interquartile range; points represent individual countries",
+    x = NULL,
+    y = "Basic Drinking Water Coverage (%)",
+    caption = "Source: WHO/UNICEF JMP Global Database."
+  ) +
+  theme_wash
+
+```
+
+---
+
+## Figure 6: Long-Term Gains in Safely Managed Drinking Water (Slope / Change Chart)
+
+```{r fig6-slope}
+start_yr <- min(df_clean$year[df_clean$indicator == "WS_PPL_W-SM"], na.rm = TRUE)
+
+fig6_wide <- df_clean %>%
+  filter(indicator == "WS_PPL_W-SM", year %in% c(start_yr, latest_year)) %>%
+  group_by(iso3, country_name, region, year) %>%
+  summarise(val = mean(value, na.rm = TRUE), .groups = "drop") %>%
+  pivot_wider(names_from = year, values_from = val)
+
+start_col <- as.character(start_yr)
+end_col   <- as.character(latest_year)
+
+fig6_data <- fig6_wide %>%
+  filter(!is.na(.data[[start_col]]), !is.na(.data[[end_col]])) %>%
+  mutate(gain = .data[[end_col]] - .data[[start_col]]) %>%
+  slice_max(order_by = gain, n = 15, with_ties = FALSE) %>%
+  pivot_longer(
+    cols = all_of(c(start_col, end_col)),
+    names_to = "yr_label",
+    values_to = "coverage"
+  ) %>%
+  mutate(yr_label = factor(yr_label, levels = c(start_col, end_col)))
+
+ggplot(fig6_data, aes(x = yr_label, y = coverage, group = country_name, color = region)) +
+  geom_line(linewidth = 0.95, alpha = 0.85) +
+  geom_point(size = 2.7) +
+  scale_color_viridis_d(option = "D", end = 0.92, name = "Region") +
+  scale_y_continuous(limits = c(0, 100), labels = percent_format(scale = 1)) +
+  labs(
+    title = paste0("Figure 6: Top 15 Gains in Safely Managed Drinking Water (", start_yr, " to ", latest_year, ")"),
+    subtitle = "Countries with the largest percentage-point increases between baseline and latest year",
+    x = "Reporting Year",
+    y = "Safely Managed Drinking Water (%)",
+    caption = "Source: WHO/UNICEF JMP Global Database."
+  ) +
+  theme_wash +
+  guides(color = guide_legend(nrow = 3))
+
+```
+
+---
+
+## Figure 7: Open Defecation Prevalence Across Regions Over Time (Heatmap)
+
+```{r fig7-heatmap}
+fig7_data <- df_clean %>%
+  filter(
+    indicator == "WS_PPL_S-OD",
+    year %in% seq(2000, latest_year, by = 2)
+  ) %>%
+  group_by(region, year) %>%
+  summarise(od_rate = mean(value, na.rm = TRUE), .groups = "drop")
+
+ggplot(fig7_data, aes(x = factor(year), y = reorder(region, od_rate), fill = od_rate)) +
+  geom_tile(color = "white", linewidth = 0.5) +
+  geom_text(aes(label = sprintf("%.0f%%", od_rate)), color = "white", size = 3, fontface = "bold") +
+  scale_fill_viridis_c(
+    option = "magma",
+    direction = -1,
+    labels = percent_format(scale = 1),
+    name = "Open Defecation\nRate (%)"
+  ) +
+  labs(
+    title = paste0("Figure 7: Regional Open Defecation Prevalence (2000–", latest_year, ")"),
+    subtitle = "Biennial regional mean percentage of population practicing open defecation",
+    x = "Year",
+    y = NULL,
+    caption = "Source: WHO/UNICEF JMP Global Database."
+  ) +
+  theme_wash +
+  theme(legend.position = "right")
+
+```
+
+---
+
+## Figure 8: Basic Sanitation Coverage vs. Under-5 Child Mortality (Interactive `plotly` Scatter)
+
+```{r fig8-interactive}
+san_latest <- df_clean %>%
+  filter(indicator == "WS_PPL_S-B") %>%
+  group_by(iso3, country_name, region) %>%
+  filter(year == max(year, na.rm = TRUE)) %>%
+  summarise(san_cov = mean(value, na.rm = TRUE), san_year = first(year), .groups = "drop")
+
+mort_latest <- df_clean %>%
+  filter(indicator == "CME_MRY0T4") %>%
+  group_by(iso3) %>%
+  filter(year == max(year, na.rm = TRUE)) %>%
+  summarise(u5_mort = mean(value, na.rm = TRUE), mort_year = first(year), .groups = "drop")
+
+fig8_data <- inner_join(san_latest, mort_latest, by = "iso3") %>%
+  filter(!is.na(san_cov), !is.na(u5_mort))
+
+p8 <- ggplot(
+  fig8_data,
+  aes(
+    x = san_cov,
+    y = u5_mort,
+    color = region,
+    text = paste0(
+      "<b>", country_name, "</b> (", region, ")<br>",
+      "Basic Sanitation (", san_year, "): ", round(san_cov, 1), "%<br>",
+      "Under-5 Mortality (", mort_year, "): ", round(u5_mort, 1), " per 1,000 live births"
+    )
+  )
+) +
+  geom_point(size = 3, alpha = 0.8) +
+  geom_smooth(aes(group = 1), method = "loess", se = FALSE, color = "grey30", linetype = "dashed", linewidth = 0.8) +
+  scale_color_viridis_d(option = "D", end = 0.92, name = "Region") +
+  scale_x_continuous(limits = c(0, 100), labels = percent_format(scale = 1)) +
+  labs(
+    title = "Figure 8: Basic Sanitation Coverage vs. Under-5 Mortality Rate",
+    subtitle = "Latest available estimates per country; hover over any point to inspect details",
+    x = "Basic Sanitation Coverage (%)",
+    y = "Under-5 Mortality Rate (Deaths per 1,000 Live Births)",
+    caption = "Source: WHO/UNICEF JMP & UN IGME via UNICEF Data Warehouse."
+  ) +
+  theme_wash
+
+ggplotly(p8, tooltip = "text") %>%
+  layout(
+    legend = list(orientation = "h", y = -0.22),
+    margin = list(t = 70, b = 100)
+  )
+
+```
