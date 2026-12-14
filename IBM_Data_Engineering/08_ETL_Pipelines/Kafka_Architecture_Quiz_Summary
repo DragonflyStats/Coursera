@@ -1,0 +1,25 @@
+### Kafka Architecture and Stream Processing Quiz Summary
+
+This 10-question assessment evaluates foundational knowledge of Apache Kafka's distributed architecture, the Kafka Streams API, Event Stream Processing (ESP) components, and command-line administration tools.
+
+#### Core Concepts Covered
+
+* **Kafka Cluster & Core Components:**
+* **Brokers:** The individual servers that make up a Kafka cluster.
+* **Producers & Consumers:** Producers publish events into topic partitions, while consumers read them.
+* **Permanent Persistency:** Ensures events are stored durably so they can be consumed without a strict deadline.
+
+
+* **Kafka Streams API & Stream Processing:**
+* **Stream Processing Topology:** A computational graph where nodes represent stream processors and edges represent input/output streams.
+* **Stream Processors:** Components that continuously receive, transform, and forward data streams.
+* **Source & Sink Processors:** Special topology processors responsible for ingesting data from Kafka topics (source) and writing processed data back out to topics (sink).
+
+
+* **Event Stream Processing (ESP) Architecture:**
+* **Event Broker:** The core middle-layer component responsible for receiving and consuming events between sources and destinations.
+* **Storage Sub-component:** Handles data encryption at rest within the event broker.
+
+
+* **Administration & CLI Tools:**
+* **`kafka-topics`:** The CLI script used to create, list, describe, alter, and delete Kafka topics.
