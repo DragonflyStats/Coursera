@@ -1,4 +1,6 @@
-Here are the correct answers, option orderings, and brief explanations for all 15 questions on **Data Visualization with Python (Final Exam)**:
+## Final Quiz
+
+Final Quiz for **Data Visualization with Python (Final Exam)**:
 
 ---
 
