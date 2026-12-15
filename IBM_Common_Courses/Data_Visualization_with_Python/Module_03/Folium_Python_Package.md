@@ -1,3 +1,5 @@
+## Folium
+
 **Folium** is an open-source Python library used for visualizing geospatial data by generating interactive, customizable maps. It bridges Python's data analysis ecosystem (such as Pandas DataFrames) with **Leaflet.js**, a popular JavaScript mapping library, allowing you to render rich maps directly in Jupyter Notebooks or export them as standalone HTML files.
 
 ### Key Features
