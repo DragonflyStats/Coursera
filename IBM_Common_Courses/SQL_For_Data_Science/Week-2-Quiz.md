@@ -1,3 +1,4 @@
+> **Note:** This 10-question practice quiz covers SQL filtering, `LIKE` wildcards, `NULL` values, `ORDER BY` sorting, basic arithmetic operators, aggregate functions (`COUNT`, `MIN`, `MAX`), `GROUP BY` / `HAVING` clauses, and SQL clause execution order. It comes from **Module 2: Filtering, Sorting, and Calculating Data with SQL** of the University of California, Davis (UC Davis) Coursera course ***SQL for Data Science*** (part of the *Learn SQL Basics for Data Science Specialization*), rather than the IBM Data Analyst Professional Certificate.
 
 ### Question 1
 Filtering data is used to do which of the following? (select all that apply)
