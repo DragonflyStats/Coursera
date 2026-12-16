@@ -1,4 +1,4 @@
-Here is the complete, cleanly formatted review of all 20 probability and distribution questions—verifying your `Correct` and `TRY` picks, solving every unanswered or `Incorrect` item step by step, and noting the exact option positions:
+# Week 01 Graded Quiz
 
 ---
 
