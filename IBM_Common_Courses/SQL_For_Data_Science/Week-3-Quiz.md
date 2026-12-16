@@ -1,4 +1,8 @@
 
+* This 10-question practice quiz covers subquery execution order, performance trade-offs between joins and subqueries, SQL aliases, INNER, LEFT, RIGHT, FULL OUTER, and Cartesian (CROSS) joins, and combining result sets with UNION. 
+
+* It comes from Module 3: Subqueries and Joins in SQL of the University of California, Davis (UC Davis) Coursera course SQL for Data Science (part of the Learn SQL Basics for Data Science Specialization).
+
 ------------------------------------------------------------------
 
 ### Question 1
