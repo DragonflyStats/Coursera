@@ -58,17 +58,12 @@ The last two sets of 7 questions cover the core supervised learning syllabus for
 
 | Question Pair | Algorithm Family | Key Analytical Focus |
 | --- | --- | --- |
-| **Q1** | Classification Overview | Algorithm-to-problem mapping (Customer Behavior & Churn)
-
- |
+| **Q1** | Classification Overview | Algorithm-to-problem mapping (Customer Behavior & Churn) |
 | **Q2** | Multi-Class Classification | One-vs-One voting & probability tie-breaking |
 | **Q3 – Q4** | Tree-Based Models | Split criteria: Entropy/Information Gain vs. MSE |
-| **Q5** | K-Nearest Neighbors (KNN) | Hyperparameter $k$, pattern smoothing, and underfitting
+| **Q5** | K-Nearest Neighbors (KNN) | Hyperparameter $k$, pattern smoothing, and underfitting|
+| **Q6** | Support Vector Machines (SVR) | Margin tolerance ($\varepsilon$-insensitive tube) and error handling|
+| **Q7** | Ensemble Methods | Variance reduction (Bagging) vs. Bias reduction (Boosting/AdaBoost)|
 
- |
-| **Q6** | Support Vector Machines (SVR) | Margin tolerance ($\varepsilon$-insensitive tube) and error handling
-
- |
-| **Q7** | Ensemble Methods | Variance reduction (Bagging) vs. Bias reduction (Boosting/AdaBoost)
 
  |
