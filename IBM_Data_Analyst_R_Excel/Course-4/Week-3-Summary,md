@@ -1,24 +1,31 @@
-Summary & Highlights
-Congratulations! You have completed this lesson. At this point in the course, you know:  
+## Summary & Highlights
 
-If statements use comparison and logical operators to test conditions in code. 
+Congratulations! You have completed this lesson and built a solid foundation in core R programming concepts. Mastering these building blocks allows you to write dynamic, reusable, and resilient scripts for data analysis.
 
-For loops perform an operation for each item in a list, vector, or data frame column. 
+At this point in the course, you know how to:
 
-While loops perform an operation until a condition is no longer true. 
+### Control Flow & Loops
 
-Functions can be pre-defined or user-defined. 
+* **If statements:** Use comparison (e.g., `==`, `<`, `>`) and logical operators (e.g., `&`, `|`, `!`) to test conditions and control which blocks of code execute.
+* **For loops:** Automate repetitive tasks by performing an operation for each item in a list, vector, or data frame column.
+* **While loops:** Continuously execute a block of code until a specified condition is no longer true—useful when the exact number of iterations isn't known in advance.
 
-In user-defined functions, you can control the return value of a function, add logic using if statements, and call other functions. 
+### Functions & Scope
 
-You can define global variables using the <<- variable assignment operator. 
+* **Pre-defined and user-defined functions:** Leverage built-in R tools or write custom functions to keep your code organized and avoid repetition.
+* **Advanced function logic:** Control the return value of user-defined functions (using `return()` or implicit returns), incorporate conditional logic with `if` statements, and call other functions from within a function.
+* **Global variables:** Assign values outside the local function environment using the super-assignment operator (`<<-`).
 
-You can use R functions to manipulate the characters in a string, split a string into a vector, and retrieve specific substrings from within a string. 
+### String Manipulation & Pattern Matching
 
-Regular expressions are used to match patterns in strings and text. 
+* **String operations:** Use R functions to manipulate characters, split a string into a vector, and extract specific substrings from text data.
+* **Regular expressions (regex):** Define flexible search patterns to match, find, or replace specific sequences within strings and unstructured text.
 
-You can convert dates from one format to another using the as.POSIXct() and as.Date() functions. 
+### Dates & Times
 
-You can perform operations on Data objects using functions, like Sys.Date(), Sys.Time(), date(), and as.Date(). 
+* **Format conversion:** Convert date and time strings from one format to another using `as.POSIXct()` (for date-times) and `as.Date()` (for calendar dates).
+* **Date object operations:** Retrieve current timestamps and manipulate date/time objects using functions like `Sys.Date()`, `Sys.time()`, `date()`, and `as.Date()`. *(Note: `Sys.time()` uses a lowercase `t` in R.)*
 
-You can intercept errors in R code and provide custom error and warning handling using tryCatch() statements.
+### Error Handling
+
+* **Exception management:** Intercept unexpected errors and warnings during code execution, providing custom error handling and fallback behavior using `tryCatch()` statements.
