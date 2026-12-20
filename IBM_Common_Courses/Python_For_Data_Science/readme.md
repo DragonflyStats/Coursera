@@ -1,3 +1,6 @@
+Here is a clean, ready-to-use `README.md` file tailored for your GitHub repository:
+
+```markdown
 # Python for Data Science, AI & Data Engineering (IBM / Coursera)
 
 This repository contains coursework, hands-on labs, and ETL projects completed as part of the **IBM Data Analyst Professional Certificate** on Coursera—specifically **Python for Data Science & AI: Hands-On Development** (Course 4 of 11, completed December 2026) and the **World's Largest Banks ETL Project**[cite: 1, 5].
@@ -35,3 +38,62 @@ SELECT AVG(MC_GBP_Billion) FROM Largest_banks;
 
 -- 3. Top 5 banks by market capitalization
 SELECT Name FROM Largest_banks LIMIT 5;
+
+```
+
+---
+
+## 🛠️ Tech Stack & Libraries
+
+* **Python 3**
+* **Data Manipulation & Math:** `pandas`, `numpy`
+* **Web Scraping & HTTP:** `requests`, `beautifulsoup4`
+* **Database:** `sqlite3`
+* **Utilities:** `datetime`, `warnings`
+
+---
+
+## 📂 Repository Structure
+
+```text
+├── banks_project.py          # Main ETL pipeline script
+├── exchange_rate.csv         # Currency conversion rates input file
+├── Largest_banks_data.csv    # Final transformed CSV output
+├── Banks.db                  # SQLite database containing Largest_banks table
+├── code_log.txt              # Execution audit log with timestamps
+└── README.md                 # Project documentation
+
+```
+
+---
+
+## 🚀 How to Run Locally
+
+1. **Install dependencies:**
+```bash
+pip install requests beautifulsoup4 pandas numpy
+
+```
+
+
+2. **Download the exchange rate dataset (if not already present):**
+```bash
+wget [https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/IBMSkillsNetwork-PY0221EN-Coursera/labs/v2/exchange_rate.csv](https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/IBMSkillsNetwork-PY0221EN-Coursera/labs/v2/exchange_rate.csv)
+
+```
+
+
+3. **Execute the ETL script:**
+```bash
+python banks_project.py
+
+```
+
+
+Running the script will generate `Largest_banks_data.csv`, populate `Banks.db`, display the SQL query results in the terminal, and append execution logs to `code_log.txt`.
+
+
+
+```
+
+```
