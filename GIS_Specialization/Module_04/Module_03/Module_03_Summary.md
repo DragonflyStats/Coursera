@@ -1,4 +1,6 @@
-Here is a long-form summary of the **Validating and Preparing Raster Data for Analysis** module (Module 3 and capstone assessment of *Decode Rasters with Rasterio*), synthesizing the core concepts, technical workflows, and assessment takeaways.
+## Module 03 **Validating and Preparing Raster Data for Analysis** 
+
+**(Module 3 and capstone assessment of *Decode Rasters with Rasterio*)**
 
 ---
 
