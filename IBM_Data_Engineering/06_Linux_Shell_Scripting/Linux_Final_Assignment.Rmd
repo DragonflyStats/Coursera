@@ -1,7 +1,3 @@
-Here is your cleaned-up quiz formatted in clean, readable Markdown:
-
----
-
 ### Question 1
 
 Which one of the following statements about Linux distributions is true? *(0 / 1 point)*
