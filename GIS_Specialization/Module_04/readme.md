@@ -1,6 +1,3 @@
-Here is a clean, GitHub-ready `README.md` for the **Decode Rasters with Rasterio** course, matching the format and structure of your other course repositories:
-
-```markdown
 # Decode Rasters with Rasterio
 
 This repository contains my notes, Python scripts, practice exercises, and study guides for **Decode Rasters with Rasterio**, Course 4 of 9 in the *Geospatial Foundations & Python Tooling Specialization* on Coursera.
