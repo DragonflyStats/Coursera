@@ -1,6 +1,3 @@
-Here is a clean, ready-to-use `README.md` file tailored for your GitHub repository:
-
-```markdown
 # Python for Data Science, AI & Data Engineering (IBM / Coursera)
 
 This repository contains coursework, hands-on labs, and ETL projects completed as part of the **IBM Data Analyst Professional Certificate** on Coursera—specifically **Python for Data Science & AI: Hands-On Development** (Course 4 of 11, completed December 2026) and the **World's Largest Banks ETL Project**[cite: 1, 5].
