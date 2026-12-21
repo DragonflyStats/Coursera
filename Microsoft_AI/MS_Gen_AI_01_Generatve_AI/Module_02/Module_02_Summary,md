@@ -1,0 +1,60 @@
+### Module 2: Getting Acquainted with Microsoft Foundry
+
+**Course:** *Getting Started with Generative AI in Azure* (Course 1 of 5 — *Microsoft Generative AI Engineering* Professional Certificate)
+
+**Level:** Intermediate
+
+**Graded Assessment:** *Graded Quiz: Module 2 Evaluation* — **100%** (10/10; Submitted Oct 8, 11:26 PM IST; passing threshold: 80%)
+
+**Remaining Optional Content:** 20 min of readings | Practice assignments & quizzes | *Optimizing Experiments for Success* dialogue
+
+---
+
+#### Module Objective
+
+With the conceptual foundations from Module 1 in place, Module 2 moves directly into **Microsoft Foundry**—the current name for what was previously **Azure AI Foundry**—the unified platform where your Azure generative AI development takes place. It guides learners through setting up their environment, organizing projects cleanly, navigating key platform interfaces, and running **structured AI experiments**. Rather than tweaking settings at random, learners practice adjusting generation parameters—such as **temperature**, **top-p**, and **reasoning effort**—and interpreting how each setting shapes model output.
+
+---
+
+#### Part 1: Setting Up & Navigating Microsoft Foundry
+
+The first half of Module 2 focuses on establishing an organized workspace and mastering the core sections of the Foundry portal:
+
+* **Getting Started With Microsoft Foundry** *(Reading • 10 min)* & **Discovering Microsoft Foundry and Its AI Tools** *(Video • 4 min)* — Introduces the platform layout and the essential sequence for launching a new project:
+* **Define the Problem & Requirements First:** Before picking the most advanced model or provisioning extra compute, teams must clearly define the problem, requirements, needed data, and success criteria.
+* **Create & Name Your Project:** A project is the foundational container that houses models, deployments, data, and experiment work. Giving it a **clear, descriptive name** makes identification and management straightforward as the project grows.
+* **Select a Suitable Model from the Model Catalog:** Choosing a model that fits the project's purpose is the necessary starting point before adjusting advanced parameters or deploying an endpoint.
+* **Key Portal Sections:**
+* **Models + Endpoints** — Lists and manages the models and deployed endpoints within a project.
+* **Data + Indexes** — Stores and manages uploaded datasets and search indexes.
+* **Chat Playground** — Interactive testing space that follows a specific workflow order: **open the Chat Playground → select a model deployment from the Model Catalog → review and adjust parameters → run a test prompt**. Selecting the model first ensures the available parameter options match what that model supports.
+
+
+
+
+* **Hands-On & Practice:** *Microsoft Foundry Environment Configuration and Parameter Testing* *(Practice Assignment • 30 min)*, *Practice Quiz: Setting Up Your Microsoft Foundry Project* *(30 min)*, and *Practice Quiz: Microsoft Foundry Basics* *(15 min)*.
+
+---
+
+#### Part 2: Structured AI Experimentation & Parameter Testing
+
+The second half of Module 2 shifts from platform setup to disciplined, repeatable experimentation:
+
+* **The Why and How of AI Experimentation** *(Video • 2 min)*, **Conducting An Experiment in Microsoft Foundry** *(Video • 2 min)*, & **A Guide to Experimentation in Microsoft Foundry** *(Reading • 10 min)* — Explains why a structured approach matters and covers the core practices highlighted in the Module 2 evaluation:
+* **Adjusting Generation Parameters:** Observing directly how parameters like **temperature**, **top-p**, and **reasoning effort** shape model behavior and output quality.
+* **Diagnosing Accuracy Drops:** When an experiment's accuracy declines after a change, the first step is to review **the specific changed parameter and its expected effect** rather than changing permissions, adding compute, or relying on subjective opinions.
+* **Iterative Search Refinement:** Testing only a few coarse values (such as learning rates of `0.001`, `0.01`, and `0.1`, where `0.01` performs best) identifies a promising range but does not confirm the global optimum. The rigorous next step is to run **additional experiments at intermediate values** (e.g., between `0.001`–`0.01` and `0.01`–`0.1`) to narrow the search before finalizing.
+* **Team Collaboration:** When collaborating on experiments in Microsoft Foundry, the best practice is using **shared documentation to record progress and results as they happen** so everyone stays aligned.
+
+
+* **Hands-On, Review & Discussion:** *Running Your First AI Experiments* *(Practice Assignment)*, *Practice Quiz: Azure Experimentation Skills* *(30 min)*, and *Optimizing Experiments for Success* *(Dialogue • 10 min)*.
+
+---
+
+#### Module Assessment Summary
+
+* **Graded Quiz: Module 2 Evaluation** (**100%**, 10/10) — Confirms mastery of:
+* Proper **Chat Playground** workflow order (model deployment → parameters → test prompt).
+* First steps for setting up a Foundry project (defining requirements, creating a project, clear naming, and selecting a model from the Model Catalog).
+* Portal navigation (**Data + Indexes** vs. **Models + Endpoints**).
+* Rigorous hyperparameter search refinement, diagnosing parameter-driven accuracy changes, and maintaining real-time shared experiment documentation.
