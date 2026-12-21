@@ -54,5 +54,6 @@ Module 3 closes the loop on the three-stage **Master GDAL CLI** pipeline:
 
 $$\text{1. Inspect Metadata (}\texttt{gdalinfo}\text{)} \;\longrightarrow\; \text{2. Reproject \& Resample (}\texttt{gdalwarp}\text{)} \;\longrightarrow\; \text{3. Optimize \& Validate COG (}\texttt{gdal\_translate}\text{)}$$
 
+
 With **Module 3** complete and the graded assessment passed at **100%** (December 10, 2026), you have built a complete, intentional command-line workflow for preparing DEMs for both reliable analytical use and efficient cloud deployment—preparing you directly for **Course 4 of 9: *Decode Rasters with Rasterio***, where you transition these same raster fundamentals into Python.
 
