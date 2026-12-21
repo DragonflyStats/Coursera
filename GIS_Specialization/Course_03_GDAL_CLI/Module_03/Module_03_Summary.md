@@ -56,6 +56,3 @@ $$\text{1. Inspect Metadata (}\texttt{gdalinfo}\text{)} \;\longrightarrow\; \tex
 
 With **Module 3** complete and the graded assessment passed at **100%** (December 10, 2026), you have built a complete, intentional command-line workflow for preparing DEMs for both reliable analytical use and efficient cloud deployment—preparing you directly for **Course 4 of 9: *Decode Rasters with Rasterio***, where you transition these same raster fundamentals into Python.
 
----
-
-Would you like a **detailed glossary** for *Master GDAL CLI* next to match your notes for the other courses in the specialization?
