@@ -1,0 +1,74 @@
+### Module 3: High-Fidelity Image Generation with Diffusion Models
+
+**Course:** *Core Generative Models and Techniques* (Course 2 of 5 — *Microsoft Generative AI Engineering* Professional Certificate)
+
+**Status:** All videos completed | 40 min of readings left | All graded assessments completed
+
+**Graded Assessment:** *Module 3 evaluation: Graded Quiz* — **100%** (Passed)
+
+**Module Objective:** Master the underlying **denoising** mechanics of diffusion models to generate photorealistic visuals from text prompts, then move beyond basic prompting into precision editing and control techniques—including **inpainting**, **outpainting**, **negative prompts**, **guidance scale**, and **seed values**—to produce tailored, high-quality images for business and creative workflows.
+
+---
+
+**Important Notice on the Azure Interface**
+
+Screencast videos and screenshots were last updated in late 2025. Microsoft may have updated the Azure interface since then; if steps look different in your current Azure environment, follow the active interface while keeping the underlying concepts and learning objectives in mind.
+
+---
+
+### Part 1: Basics of Diffusion Models & Studio Controls
+
+The first half of Module 3 introduces how diffusion models construct images from noise, how to steer visual style through text prompts, and how core studio parameters shape output quality and composition.
+
+#### Core Concepts Covered
+
+* **The Denoising Process (Starting from Random Noise):** Diffusion models begin with a **completely random pattern of visual noise** and iteratively refine (denoise) it—guided by the text prompt—until a coherent, high-fidelity image emerges.
+* **Prompt Engineering for Artistic Style:** Moving from generic outputs (e.g., *"a person drinking coffee"*) to a specific aesthetic requires explicit **stylistic keywords** describing the medium, technique, and visual traits (e.g., *"pop art style, halftone dots, bold black outlines, vintage comic"*).
+* **Text Rendering Limitations:** Diffusion models treat text as a **visual texture or pattern** rather than a system of letters with linguistic meaning. They replicate what text *looks like* from training data rather than spelling words reliably, which is why signage and embedded copy often appear garbled.
+* **Seed Values & Compositional Consistency:** The **seed value** generates the initial random noise pattern, acting as the foundational **blueprint** for the final image's layout, angle, and composition. Reusing the same seed preserves perspective while changing prompt elements (e.g., swapping a red car for a blue truck), whereas changing the seed yields a completely different layout.
+* **Guidance Scale Trade-Offs:** Guidance scale controls how strictly the model adheres to the text prompt.
+* *Increasing guidance scale* helps enforce specific details such as color assignments (e.g., *"a red car next to a blue house"*).
+* *Setting it too high* introduces trade-offs—typically **oversaturated colors or visual artifacts** caused by over-optimizing for prompt alignment.
+
+
+
+#### Learning Content & Activities
+
+* **Generating images with diffusion models** *(Video • 2 min)* — Introduces text-to-image generation using diffusion models.
+* **High-fidelity image generation** *(Video • 5 min)* — Explains how iterative denoising transforms noise into photorealistic visuals.
+* **Diffusion model fundamentals** *(Reading • 15 min)* — Covers the foundational mechanics of forward diffusion, reverse denoising, and prompt conditioning.
+* **Introduction to the image generation studio and its controls** *(Video • 6 min)* — Walkthrough of the image generation studio interface, prompt inputs, guidance scale, and seed settings.
+* **Generating and refining images with diffusion models** *(Practice Assignment • 1h)* — Hands-on lab generating initial images and adjusting parameters to refine quality.
+* **Diffusion models in image generation** *(Reading • 10 min)* — Surveys practical applications, strengths, and common limitations (such as text rendering).
+* **Diffusion model skills quiz: Practice Quiz** *(Practice Assignment • 30 min)* — Practice check reinforcing denoising fundamentals, stylistic prompting, seeds, and guidance scale.
+
+---
+
+### Part 2: Advanced Diffusion Techniques & Image Editing
+
+The second half advances from one-shot image generation to targeted, multi-step visual editing workflows—allowing you to modify specific objects, expand image dimensions, and combine techniques cleanly.
+
+#### Core Concepts Covered
+
+* **Inpainting (Localized Edits):** Allows you to mask a specific region of an image and regenerate *only* that area using a new prompt (e.g., replacing a red apple with a green pear or a smartphone with a sword) while preserving the subject's pose, lighting, and background.
+* **Outpainting (Canvas Expansion):** Expands an image's canvas beyond its original borders and generates context-aware content to fill the new space—for example, converting a vertical portrait into a wide horizontal web banner or extending a square image into a vertical poster.
+* **Multi-Step Creative Workflows:** Complex edits are best handled as **distinct, sequential operations**—performing localized inpainting first to fix or swap an object, followed by separate outpainting to expand the canvas—rather than regenerating the entire image from scratch.
+* **Negative Prompts & Output Optimization:** Using negative prompts and performance tuning to exclude unwanted elements, eliminate artifacts, and balance fidelity against inference efficiency.
+
+#### Learning Content & Activities
+
+* **Advanced diffusion strategies** *(Reading • 15 min)* — Deep dive into inpainting, outpainting, negative prompts, and precision control methods.
+* **Mastering image generation with diffusion** *(Video • 6 min)* — Demonstrates chaining generation and editing controls for production-grade visuals.
+* **Advanced image editing: Inpainting and Outpainting** *(Practice Assignment • 30 min)* — Hands-on practice performing localized object replacements and canvas expansions.
+* **Analyzing diffusion model outcomes** *(Reading • 10 min)* — Explains how to diagnose artifacts, oversaturation, prompt misalignment, and compositional issues.
+* **Combining diffusion techniques for a master image** *(Practice Assignment • 40 min)* — Applied lab integrating prompting, parameter tuning, inpainting, and outpainting into a single cohesive image.
+* **A creative workflow: Analyzing the master image lab** *(Reading • 10 min)* — Reviews the step-by-step design decisions from the master image lab.
+* **Advanced diffusion skills evaluation: Practice Quiz** *(Practice Assignment • 30 min)* — Knowledge check covering inpainting, outpainting, and combined editing workflows.
+* **Optimizing diffusion model performance** *(Dialogue • 15 min)* — Interactive discussion on tuning diffusion pipelines for quality, consistency, and efficiency.
+
+---
+
+### Required Assessment & Wrap-Up
+
+* **Module 3 evaluation: Graded Quiz** *(Graded Assignment • Submitted • Grade: **100%**)* — Verifies mastery of random-noise initialization, stylistic keyword prompting, inpainting vs. outpainting, text-rendering limitations, guidance scale trade-offs (adherence vs. artifacts/oversaturation), seed values as compositional blueprints, and combining localized edits with canvas expansion.
+* **Module 3 summary: From basic prompts to precise artistic control** *(Video • 2 min)* — Consolidates Module 3's progression from basic text-to-image prompts to full artistic and structural control before transitioning into **Module 4: *Foundations of ML pipelines with a visual designer***.
