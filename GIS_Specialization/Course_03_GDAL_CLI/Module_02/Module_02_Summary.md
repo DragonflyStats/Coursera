@@ -54,8 +54,9 @@ The module ties these decisions together into a repeatable, pre-checked command-
 ### Role in the End-to-End Course Workflow
 
 Module 2 serves as the transformation bridge at the center of the three-part **Master GDAL CLI** pipeline:
-
-$$\text{1. Inspect Metadata (}\texttt{gdalinfo}\text{)} \;\longrightarrow\; \text{2. Reproject and Resample (}\texttt{gdalwarp}\text{)} \;\longrightarrow\; \text{3. Optimize \& Validate COG (}\texttt{gdal\_translate}\text{)}$$
+> 1. Inspect Metadata (}\texttt{gdalinfo}\text{)} \;\longrightarrow\;
+> 2. \text{2. Reproject and Resample (}\texttt{gdalwarp}\text{)}
+> 3. \text{3. Optimize \& Validate COG (}\texttt{gdal\_translate}\text{)}$$
 
 By completing Module 2, learners have a properly reprojected, accurately resampled, and spatially aligned DEM ready to be converted into a **Cloud-Optimized GeoTIFF (COG)** with internal tiling, compression, and overviews in **Module 3 (*Creating Cloud-Optimized GeoTIFFs*)**.
 
