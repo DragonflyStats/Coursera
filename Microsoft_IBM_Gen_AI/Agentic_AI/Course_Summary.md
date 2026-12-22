@@ -1,4 +1,6 @@
-Based on the course materials for *Agentic AI Content for Practitioners: Software*, the expected body of knowledge focuses on transitioning from traditional, static software development methods to autonomous, multi-agent workflows.
+## *Agentic AI Content for Practitioners: Software*
+
+This is the body of knowledge focuses on transitioning from traditional, static software development methods to autonomous, multi-agent workflows.
 
 Here is a summary of the core knowledge areas covered across the curriculum:
 
