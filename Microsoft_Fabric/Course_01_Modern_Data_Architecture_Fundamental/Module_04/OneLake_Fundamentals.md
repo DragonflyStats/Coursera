@@ -1,8 +1,4 @@
-## Module 4 Overview: OneLake Foundations
-
-While Modules 1 through 3 introduced the evolution of modern data architecture, Microsoft Fabric as a unified platform, and the core building blocks of storage, compute, integration, and governance, **Module 4** transitions you from conceptual architecture into hands-on mastery of Fabric’s storage centerpiece: **OneLake**. Across **26 learning items**, this module teaches you how OneLake operates under the hood, how to establish clean organizational hierarchies using domains and workspaces, how to work with multiple data formats inside a unified environment, and how to configure OneLake environments according to enterprise best practices.
-
-By the end of Module 4, you are prepared to stand up a governed, scalable, and modular OneLake storage layer that serves as the single foundation for all downstream Fabric workloads—setting the stage directly for the virtualization and capstone architecture patterns in Module 5.
+##  OneLake Foundations
 
 ---
 
@@ -38,17 +34,3 @@ Because OneLake centralizes data across the entire organization, establishing cl
 * **Modular Foundation Design:** Structuring workspaces, naming conventions, and format standards cleanly ensures that future teams can plug in new pipelines, reports, or virtualization shortcuts without re-architecting the underlying storage layer.
 
 ---
-
-## Graded Assessment
-
-* **OneLake foundations mastery graded quiz:** Evaluates your understanding of OneLake's underlying architecture, workspace and domain hierarchy setup, multi-format data management (especially Delta and Parquet), and best-practice configuration for modular data architectures.
-
----
-
-### Role in the Full Course Journey
-
-Module 4 serves as the direct foundation for the final module of Course 1:
-
-* **Modules 1–3:** *Architecture Theory & Core Components* (evolution, unified platform, storage/compute/governance layers)
-* **Module 4:** *OneLake Foundations* (setting up, organizing, and managing OneLake as the central storage layer)
-* **Module 5:** *Architecture Patterns & Virtualization* (extending your OneLake foundation with zero-copy shortcuts, modular design principles, workload pattern selection, and the capstone blueprint project)
