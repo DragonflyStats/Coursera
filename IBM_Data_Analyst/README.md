@@ -40,6 +40,29 @@ This repository contains coursework, labs, notes, and portfolio projects complet
 | 10 | Generative AI: Enhance your Data Analytics Career | 16 hours |
 | 11 | Data Analyst Career Guide and Interview Preparation | 13 hours |
 
+---
+
+### Unique to Data Analyst (7 Courses)
+
+* **Data Analytics Foundations: Turn Data into Insights** (12 hours)
+* **Excel for Data Analysis: Essential Skills & Techniques** (13 hours)
+* **Data Visualization and Dashboards with Excel and Cognos** (16 hours)
+* **Python Project for Data Science** (7 hours)
+* **Data Analysis with Python: From Raw Data to Insights** (16 hours)
+* **Data Visualization with Python: Hands-On Projects** (19 hours)
+* **IBM Data Analyst Capstone Project** (26 hours)
+
+---
+
+### Common Courses List (4 Courses)
+
+* **Python for Data Science & AI: Hands-On Development** (24 hours)
+* **Databases and SQL for Data Science with Python** (18 hours)
+* **Generative AI: Enhance your Data Analytics Career** (16 hours)
+* **Data Analyst Career Guide and Interview Preparation** (13 hours)
+
+---
+
 ## Key Projects
 
 - **Fleet Vehicle Inventory Analysis:** Import, clean, and analyze fleet vehicle inventory using Excel pivot tables.
