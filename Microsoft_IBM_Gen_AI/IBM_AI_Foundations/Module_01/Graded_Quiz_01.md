@@ -1,5 +1,4 @@
-Here is the complete **Graded Quiz: Introduction and Applications of AI** (Module 1 — Retake Attempt) formatted with **A, B, C, D** options, the correct answer, an explainer for each question, and an answer summary key at the end.
-
+## Graded Quiz: Introduction and Applications of AI** 
 ---
 
 ### Question 1
